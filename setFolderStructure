@@ -1,0 +1,67 @@
+git switch -c chore/project-structure
+
+We are setting up an E-Commerce Order Fulfillment Platform.
+
+Technology stack:
+- Frontend: React + Vite
+- Backend: Python + FastAPI
+- Database: PostgreSQL
+- Backend testing: Pytest
+- UI and end-to-end testing: Playwright
+
+Create the initial project directory structure in the repository.
+
+Required structure:
+
+```text
+ecommercefullfilmentplatform/
+│
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   ├── hooks/
+│   │   └── utils/
+│   └── tests/
+│
+├── backend/
+│   ├── app/
+│   │   ├── api/
+│   │   ├── core/
+│   │   ├── models/
+│   │   ├── schemas/
+│   │   ├── services/
+│   │   └── repositories/
+│   └── tests/
+│
+├── database/
+│   └── migrations/
+│
+├── tests/
+│   ├── integration/
+│   └── e2e/
+│
+├── docs/
+│   └── specifications/
+│
+└── .claude/
+    ├── agents/
+    ├── hooks/
+    └── skills/
+```
+
+Important constraints:
+1. Create directories only, with `.gitkeep` placeholders where needed so Git can track empty directories.
+2. Do not generate application source code, tests, database migrations, or configuration files yet.
+3. Do not modify or delete existing repository files.
+4. Preserve the existing `.claude/settings.local.json` and MCP configuration.
+5. Follow the No-Hand-Coding, Spec-Is-Truth, PR-Only Merge, and Synthetic-Data rules.
+6. Inspect the existing repository before making changes.
+7. After completion, show the directory tree and list all files created or modified.
+8. Do not commit or push anything.
+
+This is a scaffolding-only task. Wait for my approval before proceeding to the next task.
+
+
+tree /F

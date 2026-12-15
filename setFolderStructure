@@ -43,12 +43,27 @@ ecommercefullfilmentplatform/
 │   └── e2e/
 │
 ├── docs/
-│   └── specifications/
+│   ├── business-case.md
+│
+├── specs/
+│   ├── app_spec.md
+│   ├── order_intake_spec.md
+│   ├── validation_spec.md
+│   ├── warehouse_routing_spec.md
+│   ├── order_lifecycle_spec.md
+│   ├── inventory_spec.md
+│   ├── picking_spec.md
+│   ├── shipping_spec.md
+│   ├── cancellation_spec.md
+│   ├── order_tracking_spec.md
+│   └── admin_dashboard_spec.md
 │
 └── .claude/
     ├── agents/
     ├── hooks/
-    └── skills/
+    ├── skills/
+    └── rules/
+        └──development-governance.md
 ```
 
 Important constraints:

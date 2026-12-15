@@ -49,8 +49,21 @@ Claude Code agents are responsible for implementing application code, tests, and
 
 ## Project Documentation
 
-- Application specifications: `docs/specifications/`
-- Agent definitions: `.claude/agents/`
-- Agent skills: `.claude/skills/`
-- Agent hooks: `.claude/hooks/`
-- Governance rules: `.claude/rules/`
+The following locations are authoritative for project documentation:
+
+- Business case and supporting business documentation: `docs/`
+- Application requirements and technical specifications: `specs/`
+- Development governance rules: `.claude/rules/`
+- Claude Code agent definitions: `.claude/agents/`
+- Claude Code hooks: `.claude/hooks/`
+- Claude Code skills: `.claude/skills/`
+
+### Specification Requirements
+
+1. Read the relevant approved specifications in `specs/` before starting implementation.
+2. Treat approved specifications as the source of truth.
+3. Do not invent missing business requirements or acceptance criteria.
+4. Obtain human approval before changing approved specifications.
+5. Ensure generated implementation and tests comply with the approved specifications.
+6. Keep business documentation separate from application specifications.
+7. Follow `.claude/rules/development-governance.md` for all development activities.

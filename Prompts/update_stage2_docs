@@ -1,0 +1,79 @@
+Update `docs/architecture-decisions.md` only, using the read-only review findings from Sections 6 and 7.
+
+Follow `CLAUDE.md` and the project's governance rules.
+
+## 1. Correct Section 6 — unresolved implementation details
+
+- Move item 1 (cancellation eligibility) out of the unresolved list because D24 resolves it.
+- Preserve it in a clearly labelled resolved-decisions note referencing D24.
+- Update the section heading and status statement to accurately indicate that 28 unresolved implementation details remain.
+- Preserve the original IDs and wording of all other unresolved items. Do not renumber them.
+- Do not invent answers for any unresolved item.
+
+## 2. Expand Section 7 — specification reconciliation
+
+Preserve all ten existing reconciliation items, their IDs, descriptions, and affected file references.
+
+Add new reconciliation items with new unique IDs for specification changes identified in the review but missing from Section 7. Include at least:
+
+- `inventory_spec.md` §14: D6, D7, D9 and D10.
+- `warehouse_routing_spec.md` §18: D20, D21 and D27.
+- `admin_dashboard_spec.md` §16: D22 and D23.
+- `order_tracking_spec.md` §14: D23.
+- `pick_pack_ship_spec.md`: D3, D4, D11 and D12, including outstanding cross-references and packing rules.
+- Any other affected specification sections explicitly identified by the review or clearly required by D1–D34.
+
+For each item, record:
+- Unique reconciliation ID.
+- Decision reference(s).
+- Affected file(s) and section(s), where known.
+- Required specification change.
+- Status: resolved by decision, partly resolved, or still requires an architectural decision.
+- Dependencies or blockers.
+
+Do not mark an item complete merely because its architecture decision is approved. The corresponding specification must still be updated and reviewed.
+
+## 3. Record important dependencies accurately
+
+Include these points in the dependency notes:
+
+- D26 ON_HOLD recovery conflicts with the possible return to CREATED in `order_lifecycle_spec.md` §6.3. This needs an explicit architectural resolution before implementation.
+- D30 requires backend verification of warehouse assignment on every warehouse operation. Record the need to ensure reassignment takes effect despite unexpired JWTs.
+- D10's consistent lock-ordering key remains unresolved and blocks safe concurrency implementation.
+- D28's required unit prices and currency need a clearly defined price authority.
+- D20's proximity ranking depends on a defined distance formula and coordinate validation policy.
+- D21 capacity reset and D22 dashboard reporting boundaries must be specified consistently using D23's UTC convention.
+- D12's packing discrepancy rules must be clarified, including the outstanding PACK-OD-08 issue.
+- D27 rerouting after issue resolution requires explicit warehouse reassignment rules.
+
+Correct the filename typo `pack_pick_ship_spec.md` to `pick_pack_ship_spec.md`.
+
+## 4. Preserve approved decisions
+
+- D1–D34 must remain present and unchanged in substance.
+- Do not alter approved decision outcomes.
+- Do not resolve open architectural questions by assumption.
+- Do not invent rationales.
+- Clearly distinguish approved decisions from outstanding specification work.
+
+## 5. Strict scope restrictions
+
+- Modify only `docs/architecture-decisions.md`.
+- Do not modify any specification, code, tests, configuration, or other documentation.
+- Do not create separate reports.
+- Do not delete, rename, or move files.
+- Do not commit, push, or merge.
+
+## 6. Verification
+
+After updating, report:
+
+1. Confirmation that D1–D34 remain present and unchanged in substance.
+2. The number of unresolved implementation details remaining.
+3. The total number of reconciliation items, including the original ten.
+4. Confirmation that every new item has a unique ID.
+5. Confirmation that all identified specification files and dependencies are represented.
+6. The complete list of files changed.
+7. Confirmation that no Git commit, push, or merge occurred.
+
+If the review findings do not provide enough information to identify a section or dependency, label it as requiring verification instead of guessing.

@@ -1,0 +1,94 @@
+Perform Stage 1 of the specification reconciliation for the E-Commerce Order Fulfillment Platform.
+
+Read these files before making changes:
+- `CLAUDE.md`
+- `.claude/rules/development-governance.md`
+- `docs/architecture-decisions.md`
+- `specs/app_spec.md`
+- `specs/order_intake_spec.md`
+
+The approved architecture decisions D1–D35 in `docs/architecture-decisions.md` are authoritative.
+
+## Scope: exactly two specification files
+
+1. `specs/app_spec.md`
+2. `specs/order_intake_spec.md`
+
+Do not modify any other file.
+
+## Part A — app_spec.md
+
+Reconcile the application specification with all applicable approved decisions, especially:
+
+- D1: lifecycle states and processing model.
+- D3 and D12: packing requirements and shipping integration.
+- D5: SYSTEM as a separate non-human execution actor.
+- D13 and D29: JWT authentication, human roles and token lifecycle.
+- D14: SQLAlchemy 2.x and Alembic.
+- D15: Decimal, NUMERIC, currency and rounding.
+- D16: Docker Compose deployment and environment configuration.
+- D17: standardized API error contract.
+- D18: testing strategy.
+- D19: GitLab CI/CD.
+- D23: UTC timestamps.
+- D24 and D35: cancellation and ON_HOLD recovery.
+- D28: order intake contract.
+- D30: warehouse authorization.
+- D31: append-only event and ledger architecture.
+- D33: cursor-based pagination.
+- D34: structured logging and monitoring.
+
+Specific requirements:
+
+1. Preserve the ten existing top-level acceptance criteria AC-01 to AC-10.
+2. Correct stale references that say specifications are still to be created.
+3. Incorporate packing into the relevant AC-07 acceptance criteria without inventing an additional top-level acceptance criterion. Preserve the separate picking and shipping requirements.
+4. Clearly distinguish mutable current-state projections from append-only historical records.
+5. Preserve unresolved details as open decisions. Do not silently invent implementation choices.
+6. Ensure the application specification does not contradict D35's direct ON_HOLD-to-CONFIRMED recovery transition.
+7. Keep all existing requirements that do not conflict with approved decisions.
+
+## Part B — order_intake_spec.md
+
+Reconcile the intake specification with D28.
+
+Ensure it covers:
+
+- Upstream supplies the unique order_id; preserve it.
+- Required customer ID.
+- Product IDs and quantities.
+- Unit prices and currency.
+- Shipping address.
+- Supported payment statuses PAID and PENDING.
+- Initial order state CREATED.
+- Duplicate normalized business payload returns the existing order.
+- Same order ID with conflicting payload is rejected using ORDER_ID_CONFLICT.
+- Transport metadata is excluded from duplicate-payload comparison.
+- Required-field, product, quantity and unsupported-payment-status validation.
+- Intake source, order ID and UTC intake timestamp audit.
+- Protection of customer and payment information.
+
+Do not invent the unresolved address schema, exact API endpoint, price authority, or other open decisions. Preserve them as explicit open questions.
+
+## Governance and consistency requirements
+
+- Specifications remain the source of truth for implementation once approved.
+- Do not write application code, tests, migrations or configuration.
+- Do not mark either specification approved; preserve its existing approval status or draft status.
+- Do not resolve any architecture decision that is still open.
+- Do not modify `docs/architecture-decisions.md`.
+- Do not modify validation, routing, inventory, lifecycle, cancellation, picking, shipping, tracking or dashboard specifications in this stage.
+
+## Verification
+
+After editing:
+
+1. Report the sections changed in each specification.
+2. Map each substantive change to its approved decision ID.
+3. Confirm AC-01 to AC-10 are preserved and packing is incorporated without creating an eleventh top-level AC.
+4. List unresolved details that remain open.
+5. Check for contradictions with D1–D35.
+6. Run checks confirming that only the two authorized specification files changed.
+7. Confirm no files were committed, pushed, merged, deleted, renamed or moved.
+
+If any requirement cannot be reconciled without making an unapproved architectural decision, leave it explicitly unresolved and report it.

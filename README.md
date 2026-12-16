@@ -1,2 +1,4 @@
 # AICodeLearn
 Learning how to code Using Claude Code
+# Additional instructions
+git add .gitignore .mcp.json CLAUDE.md .claude/ backend/ database/ docs/ frontend/ specs/ tests/

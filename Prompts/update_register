@@ -1,0 +1,36 @@
+Update `docs/architecture-decisions.md` to record the five additional approved Stage 2 clarifications from the user.
+
+Read `CLAUDE.md`, `.claude/rules/development-governance.md` and the complete decision register before editing.
+
+The user has approved:
+
+1. Preliminary validation stock failure uses `INSUFFICIENT_STOCK` and moves the order to ON_HOLD. The same reason code may arise at validation, routing or confirmation; audit records must identify the processing stage.
+2. `NO_ELIGIBLE_WAREHOUSE` is not a separate business reason code. Classify the underlying cause as `INSUFFICIENT_STOCK` or `NO_WAREHOUSE_CAPACITY`.
+3. `WAREHOUSE_UNAVAILABLE` is not a separate business reason code. If a warehouse is excluded by a business eligibility rule, evaluate remaining warehouses and classify the outcome using the approved stock/capacity codes. Technical availability failures remain technical failures.
+4. Routing does not acquire inventory row locks. It performs stock/capacity reads only. Confirmation and inventory restoration remain responsible for locked inventory operations using the approved deterministic ordering.
+5. Technical validation failures preserve the last valid lifecycle state, are recorded as technical failures, and may be safely retried. During initial processing preserve CREATED; during ON_HOLD recovery preserve ON_HOLD.
+6. ADMIN must provide a reason when explicitly requesting revalidation. SYSTEM-triggered automatic revalidation records a system-generated trigger reason.
+
+## Editing requirements
+
+- Edit only `docs/architecture-decisions.md`.
+- Record these clarifications in the appropriate existing decision/reconciliation entries and Section 7.
+- Preserve the approved D1–D35 decision text unless a specific clarification requires a carefully identified amendment.
+- Do not create new business reason codes.
+- Do not mark the restoration idempotency key or retention period as resolved. Section 6 item 7 remains open.
+- Preserve existing Section 7 numbering and append new entries if necessary.
+- Update dependency notes only where needed.
+- Add a change-history entry describing this clarification pass.
+- Do not modify any specification, application code, tests or configuration.
+
+## Verification
+
+Report:
+1. Which existing decision/reconciliation entries were refined.
+2. Any new Section 7 items and dependency notes.
+3. Confirmation that `NO_ELIGIBLE_WAREHOUSE` and `WAREHOUSE_UNAVAILABLE` were not added as business reason codes.
+4. Confirmation that Section 6 item 7 remains unresolved.
+5. Confirmation that D1–D35 remain present and unique.
+6. Exact `git status --short` output and changed-file list.
+
+Do not commit, push, merge, delete or rename anything.

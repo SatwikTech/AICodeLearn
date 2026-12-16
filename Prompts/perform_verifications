@@ -1,0 +1,10 @@
+Before applying the proposed lifecycle specification corrections, perform a read-only verification.
+
+1. Read `docs/architecture-decisions.md` and verify whether D37 exists as a formally approved architecture decision.
+2. If D37 exists, report its exact title, approval status and decision text.
+3. If D37 does not exist, identify the approved decisions and reconciliation entries that support the requirement that lifecycle transitions and inventory operations execute within the same PostgreSQL transaction.
+4. Check whether the requirement is already covered by D10, D31 or another approved decision.
+5. Do not create a new decision, modify the register or edit any specification.
+6. Report the evidence and recommend the correct decision reference for `order_lifecycle_spec.md`.
+
+No file changes and no Git operations that modify repository state.

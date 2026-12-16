@@ -1,0 +1,39 @@
+Perform a READ-ONLY architecture reconciliation of `specs/order_lifecycle_spec.md`.
+
+Compare the entire specification against:
+- `docs/architecture-decisions.md` (D1–D35, including all approved clarifications and resolved decisions).
+- The approved Stage 2 clarifications recorded in the architecture decision register.
+- Relevant cross-specification requirements in `specs/app_spec.md`, `specs/order_intake_spec.md`, `specs/validation_spec.md`, `specs/warehouse_routing_spec.md`, `specs/inventory_spec.md`, `specs/pick_pack_ship_spec.md`, `specs/cancellation_spec.md`, and `specs/order_tracking_spec.md`.
+
+Pay particular attention to:
+
+1. The complete lifecycle transition table, including CREATED, ON_HOLD, CONFIRMED, PICKED, PACKED, SHIPPED, OUT_FOR_DELIVERY, DELIVERED, CANCELLED and RETURN_INITIATED.
+2. The approved cancellation matrix under D24.
+3. ON_HOLD recovery under D26 and D35, including direct ON_HOLD → CONFIRMED after successful revalidation, routing and atomic inventory deduction.
+4. The distinction between business validation failures and technical failures. Technical failures must preserve the last valid lifecycle state and be safely retryable.
+5. Approved ON_HOLD stock/capacity reason codes: INSUFFICIENT_STOCK and NO_WAREHOUSE_CAPACITY. Do not introduce NO_ELIGIBLE_WAREHOUSE or WAREHOUSE_UNAVAILABLE as separate business reason codes.
+6. Intake rejection versus subsequent business validation and ON_HOLD handling under D28.
+7. SYSTEM as a separate non-human actor and ADMIN/SYSTEM revalidation permissions, including the mandatory ADMIN reason and SYSTEM trigger reason.
+8. Append-only lifecycle and audit history, including actor, event type, timestamp, correlation ID and business reference.
+9. Ownership of lifecycle transitions and transaction consistency with inventory operations.
+10. Cross-references to the consolidated `pick_pack_ship_spec.md`.
+11. UTC timestamps, logging and error handling.
+12. Acceptance criteria and unresolved items that may now be resolved by approved decisions.
+
+Instructions:
+- Do not edit, create, delete, rename or move any file.
+- Do not run formatting or auto-fix commands.
+- Do not perform Git operations that modify repository state.
+- Preserve unresolved decisions where the register still marks them open.
+- Do not invent new business rules or silently resolve open questions.
+
+Return a structured report containing:
+A. Overall assessment.
+B. Conflicts with approved decisions, with exact section references.
+C. Missing requirements or acceptance criteria.
+D. Obsolete or contradictory statements.
+E. Items that correctly remain unresolved.
+F. A proposed, section-by-section correction plan.
+G. Confirmation that the working tree was not modified.
+
+Do not apply any corrections. Wait for human approval.

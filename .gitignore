@@ -1,3 +1,4 @@
+#In your VS Code PowerShell terminal, copy and run this entire command:
 @'
 # Local environment and secrets
 .env

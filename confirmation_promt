@@ -1,0 +1,64 @@
+Act as the Senior Solution Architect and Specification Review Agent for the E-Commerce Order Fulfillment Platform.
+
+Review the following eight specification files together:
+
+1. specs/warehouse_routing_spec.md
+2. specs/order_lifecycle_spec.md
+3. specs/inventory_spec.md
+4. specs/picking_spec.md
+5. specs/shipping_spec.md
+6. specs/cancellation_spec.md
+7. specs/order_tracking_spec.md
+8. specs/admin_dashboard_spec.md
+
+Also consult these baseline specifications:
+- specs/app_spec.md
+- specs/order_intake_spec.md
+- specs/validation_spec.md
+
+Perform a READ-ONLY cross-specification consistency review.
+
+Do not modify, create, delete, or overwrite any files. Do not generate production code, tests, or migrations.
+
+Review these areas:
+
+1. Order lifecycle states and permitted transitions.
+2. Validation, warehouse routing, and order confirmation sequence.
+3. Inventory deduction, concurrency, and prevention of negative stock.
+4. Picking rules, partial picks, and recovery.
+5. Cancellation, inventory restoration, and refund handling.
+6. Shipping-label generation versus physical carrier handover.
+7. Order tracking accuracy and lifecycle event history.
+8. Admin dashboard metrics, warehouse capacity, and SLA definitions.
+9. Authentication, authorization, audit history, and synthetic-data requirements.
+10. Consistency with the baseline specifications and all applicable NFRs.
+
+Use this proposed sequence as a hypothesis to evaluate, not an instruction to change the specifications:
+
+CREATED → VALIDATION → WAREHOUSE ROUTING → CONFIRMED → PICKED → PACKED → SHIPPED → OUT_FOR_DELIVERY → DELIVERED
+
+Validation failures should result in ON_HOLD.
+
+At confirmation, inventory must be rechecked and deducted atomically at the assigned warehouse.
+
+Identify:
+- Contradictions between specifications.
+- Missing requirements and undefined business rules.
+- Duplicate or conflicting responsibilities.
+- Ambiguous lifecycle transitions.
+- Data consistency and concurrency risks.
+- Security and audit gaps.
+- Decisions requiring human approval.
+
+Produce a structured report with:
+A. Executive summary.
+B. Critical contradictions.
+C. Important gaps and ambiguities.
+D. File-by-file findings.
+E. Recommended corrections, with exact file names and proposed wording.
+F. A prioritized list of decisions requiring human approval.
+G. Overall readiness assessment for implementation.
+
+Do not silently resolve ambiguities or assume business rules. Clearly distinguish existing requirements from your recommendations.
+
+Remember: approved specifications are the source of truth.

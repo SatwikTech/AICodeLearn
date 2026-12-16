@@ -1,0 +1,166 @@
+# Task: Create the Architecture Decision Register (D1–D34)
+
+You are working on the E-Commerce Order Fulfillment Platform.
+
+Your task is to create:
+
+`docs/architecture-decisions.md`
+
+## 1. Mandatory governance rules
+
+Follow the repository's `CLAUDE.md` and `.claude/rules/development-governance.md`.
+
+- Do not modify production code, tests, database migrations or application configuration.
+- Do not modify any existing specification files.
+- Do not commit, push or merge anything.
+- Do not invent new architectural decisions.
+- Do not silently change any decision approved by the human architect.
+- Treat the decisions below as approved decisions from the human architect.
+- If a decision contains an unresolved detail, explicitly identify it as unresolved rather than inventing an answer.
+
+## 2. Document purpose
+
+Create a centralized architecture decision register containing D1 through D34.
+
+The document must:
+- Explain the purpose of the register.
+- State that the register records decisions approved by the human architect.
+- Give every decision a unique ID, title, status, decision statement, rationale and implementation implications.
+- Identify dependencies between related decisions.
+- Distinguish approved decisions from unresolved implementation details.
+- State that the approved specifications remain the implementation source of truth after reconciliation.
+- State that any future change to an approved decision requires explicit human approval.
+
+## 3. Approved architecture decisions
+
+### D1 — Order lifecycle model
+- Validation and routing are processing operations, not separate primary lifecycle states.
+- Primary states: CREATED, CONFIRMED, PICKED, PACKED, SHIPPED, OUT_FOR_DELIVERY, DELIVERED, ON_HOLD, CANCELLED and RETURN_INITIATED.
+- Failed validation moves the order to ON_HOLD with reason codes.
+- Successful processing proceeds through routing and atomic inventory deduction before CONFIRMED.
+
+### D2 — Cancellation transitions
+- Cancellation is approved for CREATED and PICKED.
+- The complete cancellation eligibility matrix is subsequently defined by D24.
+- Picked inventory restoration follows D9.
+
+### D3 — Consolidated picking, packing and shipping specification
+- Use `specs/pick_pack_ship_spec.md` as the consolidated specification.
+- Preserve AC-06 and AC-07 requirements and separate acceptance criteria.
+- Include packing rules as a dedicated section.
+- Original picking and shipping specifications must not be deleted until cross-references and supersession status are reconciled.
+
+### D4 — Partial-pick behaviour
+- Missing items or insufficient quantities raise `PartialPickException`.
+- Excess quantities, unexpected products, invalid quantities and empty submissions are validation errors.
+- Failed picks leave the order in CONFIRMED.
+- Exact matches permit successful transition to PICKED.
+
+### D5 — SYSTEM execution actor
+- SYSTEM is a separate non-human execution actor.
+- Human roles remain CUSTOMER, WAREHOUSE_WORKER and ADMIN.
+- SYSTEM performs backend automation and integrations.
+- SYSTEM is not a human login role.
+
+### D6 — Inventory model
+- Inventory is maintained per product per warehouse.
+- Routing selects one warehouse.
+- No inventory reservation or deduction occurs during routing.
+- Inventory is rechecked and deducted atomically at CONFIRMED.
+
+### D7 — Insufficient stock at confirmation
+- Insufficient stock results in ON_HOLD with INSUFFICIENT_STOCK.
+- No inventory is deducted when confirmation fails.
+- Failed confirmation attempts are audited.
+
+### D8 — Single-warehouse fulfillment
+- Each order is fulfilled by exactly one warehouse.
+- That warehouse must have sufficient stock for every order item.
+- Orders cannot be split across warehouses.
+- If no single warehouse can fulfill the complete order, use ON_HOLD with INSUFFICIENT_STOCK.
+
+### D9 — Picked-order cancellation inventory restoration
+- Cancellation before PACKED restores inventory programmatically, including picked quantities.
+- Restore inventory to the originally assigned warehouse.
+- Cancellation and restoration must be atomic.
+- Use append-only inventory transactions and idempotency.
+- This represents logical inventory restoration, not physical inspection.
+
+### D10 — Database concurrency
+- Use PostgreSQL transactions and SELECT ... FOR UPDATE row-level locking.
+- Recheck inventory while locks are held.
+- Deduct all order items atomically or roll back all deductions.
+- Use consistent lock ordering.
+- Prevent duplicate restoration.
+- Maintain append-only inventory history.
+
+### D11 — SYSTEM-driven stubbed carrier integration
+- No real carrier integration.
+- SYSTEM generates stubbed shipping labels after PACKED.
+- Shipping costs use zone and weight rules.
+- Tracking IDs are immutable.
+- Stubbed carrier acceptance triggers SHIPPED.
+- Stubbed carrier events trigger OUT_FOR_DELIVERY and DELIVERED.
+- Events record timestamp, tracking ID, source and SYSTEM actor.
+- Duplicate events are idempotent.
+
+### D12 — Packing and shipping-label failure handling
+- Only PICKED orders can transition to PACKED.
+- Packed items and quantities must exactly match the picked manifest.
+- Packing does not change inventory.
+- SYSTEM generates the shipping label after PACKED.
+- Label-service failures and timeouts are technical failures, not business validation failures.
+- The order remains PACKED during label-generation failure.
+- Errors must be handled without crashing order processing.
+- Safe retries must not repeat packing or create duplicate labels or tracking IDs.
+- Audit failures without exposing sensitive information.
+- Transition to SHIPPED only after successful label generation and stubbed carrier acceptance.
+
+### D13 — JWT authentication and RBAC
+- Use JWT-based authentication and role-based authorization.
+- Human roles: CUSTOMER, WAREHOUSE_WORKER and ADMIN.
+- Customers access their own orders.
+- Warehouse workers access only their assigned warehouse.
+- Admins have administrative visibility.
+- SYSTEM remains a separate execution actor.
+
+### D14 — ORM and migrations
+- FastAPI and PostgreSQL.
+- SQLAlchemy 2.x ORM.
+- Alembic for database migrations.
+- Append-only, version-controlled migration policy.
+- Use D10 concurrency rules.
+
+### D15 — Monetary precision
+- Python Decimal.
+- PostgreSQL NUMERIC.
+- Explicit currency code.
+- ROUND_HALF_UP.
+- Two decimal places for monetary amounts.
+- Decimal arithmetic for shipping calculations.
+- Refund original captured payment amount subject to cancellation rules.
+
+### D16 — Deployment
+- Docker and Docker Compose for local deployment.
+- React + Vite frontend, FastAPI backend and PostgreSQL.
+- Environment-based configuration.
+- `.env.example` contains dummy values only.
+- No committed credentials or production secrets.
+- Separate development and test configurations.
+- Backend and database health checks.
+
+### D17 — API error contract
+- Standardized structured API errors.
+- Stable machine-readable error codes.
+- Safe user-facing messages.
+- Correlation IDs.
+- No stack traces, credentials or sensitive customer data in responses.
+- Distinguish business errors from technical failures.
+
+### D18 — Testing strategy
+- Pytest unit tests.
+- Pytest and FastAPI TestClient integration tests.
+- PostgreSQL database tests.
+- Playwright UI/E2E tests.
+- Pytest architecture/invariant tests.
+- Synthetic data

@@ -1,0 +1,25 @@
+We have successfully loaded the Claude Harness Engine plugin.
+
+I want to verify its review capabilities against our existing E-Commerce Order Fulfillment Platform project.
+
+Use the Harness review capability to inspect the existing project specifications, CLAUDE.md, and .claude/rules/development-governance.md.
+
+Review for:
+1. Specification completeness.
+2. Conflicting business rules between specifications.
+3. Missing acceptance criteria.
+4. Architecture and data consistency.
+5. Compliance with the No-Hand-Coding Rule.
+6. Compliance with the Spec-Is-Truth Rule.
+7. Compliance with the PR-Only Merge Rule.
+8. Compliance with the Synthetic-Data Rule.
+
+IMPORTANT:
+- This is a READ-ONLY review.
+- Do not modify or generate any files.
+- Do not implement application code.
+- Do not run scaffold or build.
+- Do not commit, push, or merge.
+- Report findings with specification filenames, section references, severity, and recommended corrections.
+- Distinguish approved decisions from unresolved decisions.
+- Do not treat proposed rules as approved requirements.

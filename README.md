@@ -39,3 +39,10 @@ Establishes the initial project structure and governance foundation for the E-Co
 This merge request establishes the project baseline. No production application code is included.
 
 Please review the project structure, governance configuration, and draft specifications before merging.
+
+
+Second branch 
+
+git switch main
+git pull origin main
+git switch -c docs/additional-application-specifications

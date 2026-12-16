@@ -25,4 +25,130 @@ Pay particular attention to:
 
 - Validation is a processing step, not a primary lifecycle state.
 - Initial validation occurs while the order is CREATED.
--
+- Stock is maintained per product per warehouse.
+- Validation and routing must support the single-warehouse fulfillment rule.
+- No stock is reserved or deducted during validation or routing.
+- If no single warehouse has sufficient stock for the complete order, the order goes to ON_HOLD with INSUFFICIENT_STOCK.
+- If all otherwise eligible warehouses have exhausted daily capacity, the order goes to ON_HOLD with NO_WAREHOUSE_CAPACITY.
+- Successful validation does not itself deduct inventory or independently advance the lifecycle state.
+- ON_HOLD recovery follows D26 and D35: revalidate while remaining ON_HOLD, then move directly to CONFIRMED following successful routing and atomic confirmation.
+- Business validation failures and technical failures must remain distinct.
+- Preserve address-format, payment, product and quantity requirements without inventing unresolved validation rules.
+
+Identify stale statements, contradictory requirements, outdated reason codes and unresolved questions.
+
+## 2. Warehouse routing specification
+
+Review `specs/warehouse_routing_spec.md` against D1, D5, D6, D8, D20, D21, D23, D26, D27, D30 and D35.
+
+Verify:
+
+- One warehouse per order; no split fulfillment.
+- The selected warehouse must have sufficient stock for every item.
+- Routing does not reserve or deduct inventory.
+- Proximity is the first priority.
+- Equal proximity is resolved by greatest remaining daily capacity.
+- Remaining ties are resolved by lowest stable warehouse ID.
+- Distance is deterministic and does not depend on an external maps service.
+- Daily capacity is configurable and excludes warehouses with no remaining capacity.
+- Routing failures use the approved D27 outcomes:
+  - `INSUFFICIENT_STOCK`
+  - `NO_WAREHOUSE_CAPACITY`
+- Configuration or routing-system errors are technical failures, not business ON_HOLD outcomes.
+- Routing decisions and reasons are audited.
+- SYSTEM attribution is correct where automation is involved.
+- Revalidation and rerouting follow D26 and D35.
+
+Pay special attention to the known conflict in §8: the existing rule says routing failure must not itself move an order to ON_HOLD, whereas D27 requires specific routing failures to produce ON_HOLD.
+
+Do not invent the distance formula, coordinate source, missing-coordinate handling, capacity reset time or reassignment rules. Preserve them as unresolved if not decided.
+
+## 3. Inventory specification
+
+Review `specs/inventory_spec.md` against D5, D6, D7, D8, D9, D10, D14, D23, D24, D26, D31 and D35.
+
+Verify:
+
+- Inventory is maintained per product per warehouse.
+- Routing and validation do not reserve or deduct stock.
+- Confirmation rechecks and deducts all required quantities atomically.
+- PostgreSQL transactions and SELECT ... FOR UPDATE protect relevant inventory rows.
+- If any item lacks sufficient stock, no partial deduction occurs.
+- All inventory rows are locked in a consistent order, without inventing the unresolved lock-ordering key.
+- Cancellation before PACKED restores inventory to the original assigned warehouse.
+- Restoration is atomic, idempotent and recorded in an append-only inventory transaction.
+- PICKED cancellation also restores inventory programmatically under D9.
+- Inventory cannot become negative.
+- Current inventory balances are mutable projections; inventory transaction history is append-only.
+- SYSTEM actor attribution is used for automated operations where appropriate.
+- UTC timestamps are used.
+
+Identify any missing requirements, contradictions or duplicated rules with the other specifications.
+
+## 4. Cross-specification consistency
+
+Compare all three Stage 2 specifications with each other and with:
+
+- `specs/order_lifecycle_spec.md`
+- `specs/app_spec.md`
+- `specs/order_intake_spec.md`
+
+Check consistency of:
+
+- State transitions and their ownership.
+- Validation and routing sequence.
+- Stock availability and single-warehouse selection.
+- Confirmation and inventory deduction.
+- ON_HOLD reasons and recovery.
+- Cancellation and inventory restoration.
+- Business versus technical failures.
+- Audit events and append-only records.
+- Shared terminology, field names and reason codes.
+
+Do not modify the lifecycle specification during this assessment.
+
+## 5. Unresolved implementation details
+
+Check the 27 unresolved items in Section 6 of the decision register.
+
+Identify which are relevant to Stage 2, including:
+
+- Lock-ordering key.
+- ON_HOLD reason-code catalogue.
+- Failed-confirmation audit fields.
+- Revalidation authorization.
+- Warehouse distance formula and coordinate source.
+- Invalid/missing warehouse coordinates.
+- Daily capacity reset and cancellation accounting.
+- Warehouse reassignment rules.
+- Technical error handling.
+
+Do not decide these items. Clearly distinguish requirements already approved by D1–D35 from unresolved implementation details.
+
+## 6. Reconciliation register coverage
+
+Compare the findings with Section 7 of the decision register.
+
+Identify whether all required Stage 2 specification changes are already listed. Report any missing reconciliation items, but do not edit the register.
+
+## 7. Required output
+
+Provide:
+
+1. Findings for each of the three specifications, including exact sections and affected rules.
+2. A decision-to-specification mapping.
+3. A list of conflicts and stale statements.
+4. A list of unresolved details and dependencies.
+5. A proposed correction plan, grouped by file.
+6. Any cross-specification changes that must be coordinated.
+7. The recommended order for applying changes.
+
+## Strict read-only restrictions
+
+- Do not modify any file.
+- Do not create reports or temporary files inside the repository.
+- Do not modify application code, tests, configuration or documentation.
+- Do not commit, push or merge.
+- Do not assume an architectural decision that has not been approved.
+
+Confirm at the end that the review was read-only and no files were modified.

@@ -1,0 +1,22 @@
+Act as a Specification Validation Agent for the E-Commerce Order Fulfillment Platform.
+
+Perform a read-only verification of these files:
+
+- specs/picking_spec.md
+- specs/inventory_spec.md
+- specs/order_lifecycle_spec.md
+- specs/cancellation_spec.md
+- specs/admin_dashboard_spec.md
+
+Check the following:
+
+1. Confirm that picking_spec.md contains a genuine AC-06 Warehouse Picking Specification and is not a duplicate of inventory_spec.md.
+2. Confirm that order_lifecycle_spec.md is complete.
+3. Confirm that cancellation_spec.md is complete.
+4. Confirm that admin_dashboard_spec.md is complete.
+5. Check that section numbering, acceptance criteria, open decisions, and cross-references are consistent.
+6. Identify any remaining contradictions introduced by the updates.
+
+Do not modify any files. Do not generate code, tests, or migrations.
+
+Return a concise report with PASS/FAIL for each file and list any remaining issues.

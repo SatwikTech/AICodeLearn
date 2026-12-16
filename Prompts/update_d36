@@ -1,0 +1,30 @@
+The architect approves the revised 17-section correction plan for `specs/order_lifecycle_spec.md`.
+
+Apply the corrections from the previous read-only review, incorporating approved architecture decisions D1–D36 and all approved Stage 2 clarifications.
+
+Important requirements:
+
+1. Apply all 17 approved correction-plan items.
+2. Replace the erroneous D37 reference with D36 where lifecycle-service ownership and atomic inventory transaction coupling are discussed.
+3. Cite D6, D10, D31, D35 and D36 only for the requirements each actually establish.
+4. Correct the lifecycle transition table according to D24 and D32. Remove ON_HOLD → CREATED and add ON_HOLD → CONFIRMED.
+5. Correct intake versus business-validation handling according to D28.
+6. Preserve technical-failure state preservation and retryability.
+7. Reference `pick_pack_ship_spec.md` as the consolidated picking, packing and shipping specification.
+8. Preserve all genuinely unresolved decisions. Do not invent reason codes, authorization permissions, return rules or other business requirements.
+9. Update acceptance criteria and tests to reflect approved decisions.
+10. Keep the specification's existing structure and change-history conventions. Update its version/history appropriately.
+
+STRICT SCOPE:
+- Modify only `specs/order_lifecycle_spec.md`.
+- Do not modify `docs/architecture-decisions.md` or any other specification.
+- Do not create or delete files.
+- Do not commit, push, merge or perform other Git state-changing operations.
+
+VERIFICATION:
+- Check every transition against D1–D36.
+- Check every cross-reference and acceptance criterion.
+- Confirm unresolved decisions remain clearly identified.
+- Check that no obsolete ON_HOLD → CREATED rule remains presented as valid.
+- Report the exact sections changed, unresolved items retained, and verification results.
+- Report `git status --short` to confirm only the authorized file was modified in this step.

@@ -1,0 +1,51 @@
+Please make the following corrections to `docs/architecture-decisions.md` only.
+
+Follow the project's `CLAUDE.md` and governance rules.
+
+## 1. Clarify D2 and D24 — cancellation eligibility
+
+The decision register currently makes D2 and D24 appear contradictory.
+
+Update the register to make the relationship explicit:
+
+- D2 was an earlier, partial cancellation decision covering CREATED and PICKED.
+- D24 is the later, complete and authoritative cancellation eligibility matrix.
+- D24 expands and supersedes D2 wherever their scopes overlap.
+- The final approved cancellation eligibility rules must be represented by D24.
+
+Do not change the approved D24 rules.
+
+## 2. Correct D27 — warehouse capacity reason code
+
+Ensure the decision register consistently records the approved reason code as:
+
+`NO_WAREHOUSE_CAPACITY`
+
+D27 is authoritative for this reason code. Do not use `WAREHOUSE_CAPACITY_EXCEEDED` as an alternative approved code.
+
+## 3. Preserve the remaining decisions
+
+- Keep all 34 decisions, D1 through D34.
+- Do not change their approved substance.
+- Do not invent rationales or claim that rationales were provided.
+- Keep unresolved implementation details and reconciliation items clearly identified.
+- Do not silently resolve any other open issue.
+
+## Strict scope restrictions
+
+- Modify only `docs/architecture-decisions.md`.
+- Do not modify any specification, application code, tests, configuration, or other documentation.
+- Do not delete, rename, or move files.
+- Do not commit, push, or merge anything.
+
+## Verification
+
+After making the corrections, report:
+
+1. Confirmation that D1–D34 are all still present.
+2. Confirmation that D24 is explicitly identified as the final authoritative cancellation matrix.
+3. Confirmation that `NO_WAREHOUSE_CAPACITY` is the D27 reason code.
+4. The complete list of files changed by this task.
+5. Confirmation that no commit, push, or merge was performed.
+
+If any requested correction cannot be made without changing an approved decision, stop and explain why instead of making assumptions.

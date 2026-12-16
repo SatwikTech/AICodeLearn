@@ -426,4 +426,125 @@ Individual controllers and domain services must not independently modify the ord
 
 The application architecture must provide:
 
-- A centralized transition-validation mechanism
+- A centralized transition-validation mechanism.
+- A consistent state-transition interface.
+- Appropriate authorization checks.
+- Consistent exception handling.
+- Atomic persistence of current state and transition history.
+- Support for internal service-triggered transitions.
+- A consistent API error-response format.
+
+The exact endpoint paths and request/response schemas are subject to API design approval.
+
+## 15. Acceptance Criteria
+
+The implementation will be considered compliant with AC-04 when the following conditions are demonstrated:
+
+| ID | Acceptance condition |
+|---|---|
+| OL-01 | The system supports the approved order lifecycle states. |
+| OL-02 | The system enforces the normal fulfillment sequence. |
+| OL-03 | A `CREATED` order can move to `CONFIRMED` only when required confirmation conditions are satisfied. |
+| OL-04 | A `CREATED` order can move to `ON_HOLD` when an approved hold condition occurs. |
+| OL-05 | Orders in `ON_HOLD` cannot proceed through normal fulfillment without approved recovery. |
+| OL-06 | A `CONFIRMED` order can move to `PICKED` only after all required items have been successfully picked. |
+| OL-07 | Partial picking raises `PartialPickException` and leaves the order in `CONFIRMED`. |
+| OL-08 | A `PICKED` order can move to `PACKED` only when packing conditions are satisfied. |
+| OL-09 | A `PACKED` order can move to `SHIPPED` only after the required shipment handover conditions are met. |
+| OL-10 | A `SHIPPED` order can move to `OUT_FOR_DELIVERY` following a valid delivery event. |
+| OL-11 | An `OUT_FOR_DELIVERY` order can move to `DELIVERED` only after successful delivery confirmation. |
+| OL-12 | The system supports `CANCELLED` according to the approved AC-08 cancellation policy. |
+| OL-13 | The system supports `RETURN_INITIATED` according to the approved return policy. |
+| OL-14 | Invalid state transitions raise `InvalidOrderStateException`. |
+| OL-15 | Invalid transitions do not modify the current order state. |
+| OL-16 | Every successful transition creates an append-only history record with a timestamp. |
+| OL-17 | The current state and corresponding history record are persisted consistently. |
+| OL-18 | Concurrent transition requests cannot create conflicting lifecycle updates. |
+| OL-19 | Lifecycle operations enforce the approved role and warehouse authorization rules. |
+| OL-20 | Lifecycle processing complies with audit, logging, and synthetic-data requirements. |
+
+## 16. Testing Requirements
+
+Backend lifecycle tests must be implemented using Pytest.
+
+### 16.1 Unit tests
+
+Tests must cover:
+
+- Every approved valid transition.
+- Every invalid transition.
+- `InvalidOrderStateException`.
+- Transition precondition failures.
+- `ON_HOLD` behavior.
+- Cancellation transition restrictions.
+- Return initiation restrictions.
+- State-history event creation.
+- Timestamp recording.
+- Authorization checks.
+
+### 16.2 Integration tests
+
+Tests must cover:
+
+- Successful order progression through the normal lifecycle.
+- Order validation integration.
+- Warehouse assignment integration.
+- Picking integration.
+- Packing and shipping integration.
+- Cancellation integration.
+- Return initiation integration.
+- Atomic persistence of current state and history.
+- Database transaction failures.
+- Concurrent transition requests.
+- Rejection of invalid state transitions.
+
+### 16.3 Architecture and security tests
+
+Tests must verify:
+
+- Order states cannot be changed outside the approved lifecycle service.
+- Shipped orders cannot have protected business fields mutated, while legitimate subsequent lifecycle transitions remain possible.
+- Customers cannot directly modify order states.
+- Warehouse workers cannot transition orders outside their assigned warehouse.
+- Historical transition records cannot be silently modified or deleted.
+- Customer PII is not logged in plaintext.
+- Synthetic data is used throughout automated tests.
+
+## 17. Open Decisions Requiring Human Approval
+
+The following decisions must be finalized before implementation:
+
+1. **ON_HOLD recovery:** Should an order return to `CREATED` after successful revalidation, or should it use a dedicated recovery transition?
+2. **ON_HOLD cancellation:** Can an order in `ON_HOLD` be cancelled?
+3. **Cancellation boundary:** Confirm whether cancellation is permitted in `CREATED`, `CONFIRMED`, and `PICKED`, but prohibited from `PACKED` onward.
+4. **Routing sequence:** Does warehouse assignment occur before or after `CONFIRMED`?
+5. **Inventory deduction:** Confirm the exact relationship between `CONFIRMED` and atomic inventory deduction under AC-05.
+6. **Picking failure:** Confirm that a partial pick leaves the order in `CONFIRMED` and define the handling of any already-collected items.
+7. **Packing transition:** Define the precise conditions required for `PICKED` to become `PACKED`.
+8. **Shipping transition:** Define the event that confirms shipment handover and permits `SHIPPED`.
+9. **Delivery confirmation:** Identify the authoritative source for delivery confirmation.
+10. **Return eligibility:** Can return initiation occur only after `DELIVERED`, or are additional cases supported?
+11. **Return lifecycle:** Are additional return states required beyond `RETURN_INITIATED`?
+12. **Administrative overrides:** Can an administrator correct or override a lifecycle state, and under what audit requirements?
+13. **Concurrency strategy:** Select the database-level mechanism for protecting state transitions.
+14. **History schema:** Finalize lifecycle event fields, timestamp conventions, and retention policy.
+15. **Authorization matrix:** Finalize lifecycle permissions for CUSTOMER, WAREHOUSE_WORKER, ADMIN, and SYSTEM.
+
+Claude Code agents must not independently invent or finalize these business decisions.
+
+## 18. Approval and Change Control
+
+This specification remains a draft until reviewed and approved by the human engineer.
+
+Once approved:
+
+- It becomes the authoritative detailed specification for AC-04.
+- All order state changes must follow its approved transition rules.
+- Other specifications that introduce lifecycle changes must remain consistent with it.
+- Any change to lifecycle behavior must be reflected in the relevant specifications before implementation is regenerated.
+- Lifecycle implementation, tests, and database migrations must be generated by Claude Code agents in accordance with the No-Hand-Coding Rule.
+- All changes must follow the Virtusa GitLab feature-branch and Merge Request workflow.
+
+---
+
+**End of Order Lifecycle Specification**

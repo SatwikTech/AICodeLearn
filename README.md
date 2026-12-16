@@ -8,4 +8,7 @@ git add .gitignore .mcp.json CLAUDE.md .claude/ backend/ database/ docs/ fronten
 git commit -m "chore: establish project structure and specifications"
 
 git status
+
 git log -1 --oneline
+
+git push -u origin chore/project-structure

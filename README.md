@@ -9,6 +9,19 @@ Test-Path "C:\CaludeTools\claude_harness_eng_v1\.claude\.claude-plugin\plugin.js
 
 claude --plugin-dir "C:\CaludeTools\claude_harness_eng_v1\.claude"
 
+# inpect the plugin 
+$pluginRoot = "C:\CaludeTools\claude_harness_eng_v1\.claude"
+
+Get-Content "$pluginRoot\.claude-plugin\plugin.json"
+
+Get-ChildItem $pluginRoot -Directory | Select-Object Name
+
+Get-ChildItem "$pluginRoot\commands" -File -ErrorAction SilentlyContinue | Select-Object Name
+
+claude --plugin-dir "C:\CaludeTools\claude_harness_eng_v1\.claude"
+
+/plugin
+
 # verify
 /help
 

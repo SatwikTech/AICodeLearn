@@ -1,0 +1,41 @@
+Add the newly approved architecture decision D35 to `docs/architecture-decisions.md`.
+
+Follow CLAUDE.md and the project's governance rules.
+
+## D35 — ON_HOLD Recovery Transition
+
+Approved decision:
+
+1. An order undergoing recovery remains in ON_HOLD throughout revalidation.
+2. An order must not return to CREATED during ON_HOLD recovery.
+3. If revalidation succeeds, routing must identify one eligible warehouse capable of fulfilling the complete order.
+4. Confirmation must recheck inventory and atomically deduct the required quantities using the approved D10 concurrency approach.
+5. On successful confirmation, the order transitions directly from ON_HOLD to CONFIRMED.
+6. If business validation or routing still fails, the order remains ON_HOLD with updated reason codes and append-only audit history.
+7. Technical failures must remain distinct from business validation failures and must not be converted into business ON_HOLD outcomes.
+
+## Register maintenance
+
+- Add D35 to the decision index and detailed decision section.
+- State that D35 clarifies the ON_HOLD recovery transition under D26.
+- Record that D35 resolves the conflict with `order_lifecycle_spec.md` §6.3, which currently allows a return to CREATED.
+- Update relevant reconciliation and dependency entries to reference D35.
+- Do not change D1–D34 in substance.
+- Update any decision counts or references affected by adding D35.
+- Do not invent a rationale.
+
+## Strict scope
+
+- Modify only `docs/architecture-decisions.md`.
+- Do not modify any specifications, application code, tests, or other files.
+- Do not commit, push, or merge.
+
+## Verification
+
+Report:
+1. D1–D35 appear exactly once in the index and detailed decision section.
+2. D35 is clearly marked approved.
+3. D35 resolves the ON_HOLD-to-CREATED conflict.
+4. Reconciliation and dependency references are updated.
+5. Only `docs/architecture-decisions.md` changed.
+6. No Git commit, push, or merge occurred.

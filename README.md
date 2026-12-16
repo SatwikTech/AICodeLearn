@@ -1,10 +1,18 @@
 # AICodeLearn
 Learning how to code Using Claude Code
+
 New-Item -ItemType Directory -Force C:\CaludeTools
+
 git clone https://github.com/cwijayasundara/claude_harness_eng_v1 C:\CaludeTools\claude_harness_eng_v1
+
 Test-Path "C:\CaludeTools\claude_harness_eng_v1\.claude\.claude-plugin\plugin.json"
+
 claude --plugin-dir "C:\CaludeTools\claude_harness_eng_v1\.claude"
 
+# verify
+/help
+
+/claude-harness-engine:
 
 # Additional instructions
 git add .gitignore .mcp.json CLAUDE.md .claude/ backend/ database/ docs/ frontend/ specs/ tests/

@@ -1,0 +1,73 @@
+Perform a read-only quality review of the Stage 1 changes.
+
+Read:
+- `docs/architecture-decisions.md`
+- `specs/app_spec.md`
+- `specs/order_intake_spec.md`
+- `specs/validation_spec.md`
+- `CLAUDE.md`
+- `.claude/rules/development-governance.md`
+
+Do not modify any files.
+
+### 1. Review OI-11 to OI-16
+
+For each additional acceptance criterion:
+- Quote its ID and title.
+- Summarize its exact requirement.
+- Identify the D28 requirement it implements.
+- Check whether it duplicates OI-01 to OI-10.
+- Recommend KEEP, MERGE or REMOVE, with a reason.
+
+Do not change the acceptance criteria.
+
+### 2. Review app_spec.md completely
+
+Perform a line-by-line review of:
+
+`git diff -- specs/app_spec.md`
+
+Check:
+- All original requirements are preserved unless an approved decision requires a change.
+- AC-01 to AC-10 remain the only top-level acceptance criteria.
+- Packing is correctly incorporated under AC-07.
+- D1–D35 are reflected accurately where applicable.
+- No unresolved architectural question has been silently decided.
+- No stale cross-references or contradictory requirements remain.
+
+Report omissions, accidental deletions, contradictions and unsupported additions.
+
+### 3. Verify D34 logging wording
+
+Check D34 in the decision register.
+
+Determine whether the wording in order_intake_spec.md §10 about logging order_id "where available" accurately reflects D34.
+
+Recommend exact replacement wording if needed, without editing the file.
+
+### 4. Verify quantity validation
+
+Compare the positive whole-number quantity rule in order_intake_spec.md with validation_spec.md and D28.
+
+Explain which parts are already specified, which are adopted by D28, and which remain open.
+
+### 5. Verify the payment-status inconsistency
+
+Check D28 and Section 7, reconciliation item 7.
+
+Confirm whether PAID and PENDING are already established by D28. Recommend the precise register correction if necessary.
+
+### 6. Inspect line-ending configuration
+
+Read relevant `.gitattributes` and Git configuration without changing them.
+
+Explain why LF-to-CRLF warnings occur and recommend the safest repository-level approach.
+
+### 7. Final report
+
+Provide:
+- Findings grouped by file.
+- Recommended corrections.
+- A list of decisions requiring my approval.
+- Confirmation that no files were modified.
+- Confirmation that no Git commit, push or merge occurred.

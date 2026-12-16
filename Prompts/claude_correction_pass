@@ -1,0 +1,129 @@
+Perform the approved Stage 1 correction pass for the E-Commerce Order Fulfillment Platform.
+
+Read `CLAUDE.md`, `.claude/rules/development-governance.md`, `docs/architecture-decisions.md`, and the three authorized files before editing.
+
+## Strictly authorized files
+
+You may modify only:
+
+1. `docs/architecture-decisions.md`
+2. `specs/app_spec.md`
+3. `specs/order_intake_spec.md`
+
+Do not modify any other file.
+
+## Part A — Decision register
+
+### 1. D28 payment statuses
+
+The approved intake requirement is that the supported payment statuses are `PAID` and `PENDING`, consistent with the original AC-01 requirement and the user's explicit approval.
+
+Update D28's detailed entry to explicitly record these accepted intake values.
+
+Update Section 7, reconciliation item 7, so it accurately reflects the current state:
+
+- D28 requires customer ID, unit prices, currency and payment status.
+- The intake specification now includes those fields.
+- D28 requires rejection of unsupported payment statuses.
+- `PAID` and `PENDING` are the approved intake values.
+- The corresponding specification changes are still subject to review.
+
+Do not confuse D25's refund handling with the source of the intake payment-status requirement.
+
+Preserve D1–D35 and all other approved decisions in substance.
+
+## Part B — order_intake_spec.md
+
+### 2. Acceptance criteria
+
+Review OI-01 through OI-16.
+
+- Keep OI-11: conflicting duplicate returns `ORDER_ID_CONFLICT`.
+- Keep OI-12: identical duplicate returns the existing order.
+- Narrow OI-08 if necessary to avoid duplication with OI-11 and OI-12.
+- Keep OI-13: transport metadata is excluded from duplicate comparison. Keep the exact normalization fields open.
+- Rewrite OI-14 to cover all mandatory fields: order ID, customer ID, product IDs, quantities, unit prices, currency, shipping address and payment status.
+- Keep invalid-product rejection as a distinct acceptance criterion, based on D28.
+- Keep invalid-quantity rejection as a distinct acceptance criterion, but do not invent a definition of valid quantity.
+- Keep OI-15: audit source, order ID and UTC intake timestamp.
+- Keep OI-16: accept only `PAID` and `PENDING`; reject missing or unsupported payment statuses.
+
+Avoid duplicate criteria. Preserve existing OI IDs wherever practical. If criteria must be split or merged, document the ID changes and rationale in your report.
+
+Do not invent address fields, endpoint paths, normalization fields, customer identifier formats or price-authority rules.
+
+### 3. Logging wording
+
+Replace the logging requirement in §10 with:
+
+"Logs must use structured JSON format and include the request correlation identifier, the relevant order identifier, the actor, the operation, an ISO 8601 UTC timestamp and the outcome (D34). Passwords, JWTs, signing secrets, payment credentials and customer PII must never be logged (D34)."
+
+Retain customer-identifier protection and cite D28 as the basis.
+
+### 4. Quantity validation
+
+Keep the exact definition of a valid quantity unresolved.
+
+D28 requires rejection of invalid quantities but does not establish that the positive whole-number rule applies at intake.
+
+Do not silently adopt the rule from the draft validation specification.
+
+## Part C — app_spec.md
+
+### 5. Open questions
+
+Merge the duplicate audit-retention and access-policy questions in Section 19.
+
+Preserve all other open questions and their decision references. Do not accidentally remove any original unresolved item.
+
+### 6. Terminology
+
+Use "stubbed" consistently in Section 12.1–12.3, aligning it with the terminology in Section 2 and approved D11/D12.
+
+### 7. PII
+
+Retain recipient names in the PII list, citing D28's protection of customer information.
+
+Keep customer identifiers protected and ensure the wording is consistent with D28 and D34.
+
+### 8. Cross-reference verification
+
+Verify these items against the actual referenced files and approved decisions:
+
+- Section 10.2 CUSTOMER permissions against D13.
+- Section 12.2 carrier-event fields against D11.
+- Section 9.3 database-trigger requirements against D31.
+- Section 7 return rules against D32.
+- Section 19 item 8 SLA requirements against D22.
+- The reference to lifecycle §17 item 15.
+- PACK-AC-01 to PACK-AC-13 references against `pick_pack_ship_spec.md`.
+
+Do not modify `pick_pack_ship_spec.md`.
+
+Correct any inaccurate reference or wording in `app_spec.md` only. If a detail cannot be verified, leave it explicitly unresolved and report it.
+
+## Part D — preserve governance
+
+- Do not change the status of either specification to Approved.
+- Do not change any approved architecture decision except recording the explicitly approved PAID/PENDING intake values in D28.
+- Do not invent quantity rules or other unresolved requirements.
+- Do not modify `.gitattributes` or global Git configuration.
+- Do not write application code, tests or migrations.
+- Do not commit, push or merge.
+
+## Part E — verification
+
+After editing:
+
+1. Confirm that only the three authorized files changed.
+2. Verify D1–D35 remain present and unchanged in substance, with the approved D28 clarification.
+3. Report the final OI-01 onward acceptance-criteria list and explain any ID changes.
+4. Confirm PAID and PENDING are the accepted intake values.
+5. Confirm the exact quantity-validation rule remains unresolved.
+6. Report the merged audit-retention question.
+7. Report all cross-reference checks and corrections.
+8. Review the complete diff of all three files, not just a summary or grep check.
+9. Confirm no other file was created, deleted, renamed or modified.
+10. Confirm no commit, push or merge occurred.
+
+Stop and report any issue that cannot be resolved without an additional architectural decision.

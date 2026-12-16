@@ -11,6 +11,10 @@ git status
 
 git log -1 --oneline
 
+(Get-Item docs/business-case.md).Length
+
+Get-Content docs/business-case.md | Measure-Object -Line -Word -Character
+
 git push -u origin chore/project-structure
 
 First Commit Merge PR 

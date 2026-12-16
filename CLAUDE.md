@@ -27,7 +27,7 @@ Claude Code agents are responsible for implementing application code, tests, and
 ## Mandatory Instructions
 
 1. Read and follow `.claude/rules/development-governance.md` before performing development work.
-2. ead the relevant application specifications under specs/ before implementation.
+2. Read the relevant application specifications under specs/ before implementation.
 3. Never generate implementation that contradicts approved specifications.
 4. Use synthetic data exclusively.
 5. Work on feature branches. Never commit directly to `main`.

@@ -1,0 +1,15 @@
+Read `docs/architecture-decisions.md` and perform a read-only review of Section 7 (Reconciliation Items) and Section 6 (Unresolved Implementation Details).
+
+Report:
+
+1. All reconciliation items, preserving their original IDs, descriptions, affected files and sections, and current status.
+2. All unresolved implementation details, preserving their original IDs and descriptions.
+3. Which reconciliation items are directly resolved by approved decisions D1–D34.
+4. Which items still require specification changes.
+5. Any dependencies or conflicts that must be addressed before implementation.
+
+Do not modify any files.
+
+Do not resolve decisions, change specifications, create reports, or perform Git operations.
+
+Return the findings directly in your response.

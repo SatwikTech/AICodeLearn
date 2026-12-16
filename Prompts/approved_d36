@@ -1,0 +1,29 @@
+The architect has approved D36.
+
+Update only `docs/architecture-decisions.md` to add the following decision.
+
+**D36 — Lifecycle Service Ownership and Atomic Inventory Operations**
+
+Decision:
+1. The lifecycle service is the sole owner of order-state transitions.
+2. Inventory operations must never independently modify order state.
+3. For every lifecycle transition that changes inventory, the inventory operation and corresponding order-state transition must execute within the same PostgreSQL transaction.
+4. If either operation fails, the transaction must roll back both changes.
+5. Confirmation, cancellation and inventory restoration must follow the locking and consistency requirements established by D10 and D31.
+6. Inventory changes and their corresponding audit/history records must remain transactionally consistent.
+
+Implementation implications:
+- Lifecycle service coordinates state changes and inventory operations.
+- Inventory services perform inventory operations but do not independently change order state.
+- Transaction boundaries must include both operations and their corresponding history/ledger updates.
+- Tests must verify atomic rollback and prevent inventory services from directly changing order state.
+
+Requirements:
+- Add D36 to the decision index and detailed decision section.
+- Update the register's decision count/range and change history.
+- Preserve D1–D35 without changing their approved meaning.
+- Check that D36 appears exactly once in the index and once in the detailed section.
+- Verify that D1–D36 are all present and unique.
+- Report the exact files changed and `git status --short`.
+- Do not edit any specification yet.
+- Do not commit, push, merge, delete or rename files.

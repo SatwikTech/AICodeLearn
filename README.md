@@ -4,4 +4,4 @@ Learning how to code Using Claude Code
 git add .gitignore .mcp.json CLAUDE.md .claude/ backend/ database/ docs/ frontend/ specs/ tests/
 
 #verify the chore folder 
-chore: establish project structure and specifications
+git commit -m "chore: establish project structure and specifications"

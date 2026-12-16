@@ -1,0 +1,46 @@
+Apply the approved Stage 2 reconciliation-register updates to `docs/architecture-decisions.md`.
+
+Read `CLAUDE.md`, `.claude/rules/development-governance.md` and the complete `docs/architecture-decisions.md` before editing.
+
+The user has approved the following Stage 2 clarifications:
+
+1. Intake rejects missing mandatory fields, invalid product identifiers, invalid quantities, and missing or unsupported payment statuses. Validly received orders that fail subsequent business validation may enter ON_HOLD. `PENDING` is accepted at intake but does not pass the payment validation required for confirmation. Address field-level rules remain unresolved.
+2. Stock handling has three distinct stages:
+   - Preliminary validation checks whether each requested product has sufficient stock in at least one warehouse.
+   - Routing verifies that one warehouse can fulfill the complete order.
+   - Confirmation rechecks and deducts all required stock atomically under locks.
+   Validation and routing do not reserve or deduct stock.
+3. D35 permits routing during ON_HOLD recovery, but only after successful revalidation. The order remains ON_HOLD until successful confirmation transitions it directly to CONFIRMED.
+4. Routing business outcomes are `INSUFFICIENT_STOCK` and `NO_WAREHOUSE_CAPACITY`. Configuration/data failures are technical failures, not business ON_HOLD reason codes. Do not introduce additional business reason codes.
+5. ADMIN may explicitly request revalidation; SYSTEM executes it. SYSTEM may also initiate revalidation automatically. CUSTOMER and WAREHOUSE_WORKER cannot initiate it.
+6. Inventory rows must be locked consistently in ascending `warehouse_id`, then ascending `product_id` order. Confirmation and cancellation/restoration must use the same order whenever they lock multiple inventory rows.
+7. Cancellation without a prior inventory deduction records cancellation but performs no restoration. If history indicates a deduction should exist but the corresponding ledger record is missing or inconsistent, treat it as an integrity/technical failure.
+8. The user approved adding missing Stage 2 reconciliation coverage to Section 7 and adding a dependency note for ON_HOLD recovery routing under D35.
+
+## Scope
+
+Edit only:
+- `docs/architecture-decisions.md`
+
+Do not edit any specifications, application code, tests, configuration or other files.
+
+## Required register updates
+
+Inspect existing Section 7 entries and dependency notes first. Avoid duplicating coverage already present.
+
+Add reconciliation coverage for any missing items, including:
+
+- D28 intake-versus-validation boundary, including the distinction between accepted PENDING intake and payment validation eligibility.
+- D35 routing during ON_HOLD recovery after successful revalidation.
+- D27 complete routing outcome-code classification, including obsolete business codes and technical failures.
+- D20 priority ordering: proximity, greatest remaining daily capacity, lowest stable warehouse ID.
+- D10 confirmation-time stock recheck while row locks are held, and the approved lock ordering.
+- D9 logical restoration of picked quantities without physical verification.
+- D24 cancellation when no prior inventory deduction exists, including the integrity-failure exception.
+- Lifecycle-service ownership of state transitions where inventory operations participate in the same transaction.
+- D5, D23, D31 and D34 actor, UTC timestamp, correlation ID, audit and logging requirements for validation, routing and inventory records.
+- D35 recovery sequence consistency across validation, routing and lifecycle specifications.
+
+Preserve existing reconciliation entries and their numbering. Prefer appending new numbered entries after the current final entry rather than renumbering existing entries. If an existing entry already covers a finding, refine it only as necessary without creating a duplicate.
+
+Add a dependency note explicitly stating that routing during ON_HOLD recovery depends on successful revalidation and D35, and that the order remains ON_HOLD until atomic confirmation

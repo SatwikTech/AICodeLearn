@@ -261,4 +261,207 @@ The dashboard must allow administrators to identify:
 - The breach status.
 - The elapsed time or delay, where available.
 
-Customer-sensitive information must not be exposed
+Customer-sensitive information must not be exposed unnecessarily.
+
+## 8. Daily Order Volume by Status
+
+### 8.1 Purpose
+
+The dashboard must provide daily visibility into order volumes grouped by lifecycle status.
+
+### 8.2 Reporting Requirements
+
+For the selected reporting date, the dashboard must display the number of qualifying orders for each applicable lifecycle status.
+
+The report must account for the approved lifecycle states, including:
+
+- `CREATED`
+- `CONFIRMED`
+- `PICKED`
+- `PACKED`
+- `SHIPPED`
+- `OUT_FOR_DELIVERY`
+- `DELIVERED`
+- `ON_HOLD`
+- `CANCELLED`
+- `RETURN_INITIATED`
+
+### 8.3 Calculation Definition
+
+The project must explicitly decide whether daily order volume represents:
+
+- Orders currently in each status at the end of the reporting date; or
+- Status-transition events that occurred during the reporting date.
+
+These are different measurements and must not be mixed.
+
+The dashboard must also define how an order with multiple state transitions on the same day is counted.
+
+### 8.4 Date and Timezone
+
+The reporting date must follow the approved platform reporting timezone.
+
+The date-boundary calculation must be consistent for all dashboard metrics.
+
+## 9. Pick-Pack Throughput per Warehouse
+
+### 9.1 Purpose
+
+The dashboard must provide administrators with visibility into warehouse picking and packing performance.
+
+### 9.2 Measurement Requirements
+
+The dashboard must display picking and packing completion metrics grouped by warehouse.
+
+The calculation must use recorded picking and packing events rather than inferred lifecycle states alone.
+
+### 9.3 Proposed Metrics
+
+The dashboard should support:
+
+- Number of orders successfully picked.
+- Number of orders successfully packed.
+- Pick-to-pack completion duration, if approved.
+- Throughput per selected reporting period.
+
+### 9.4 Calculation Definition
+
+The project must approve the final throughput formula.
+
+Possible measurement units include:
+
+- Completed orders per day.
+- Completed picks per hour.
+- Completed packed orders per day.
+- Average elapsed time between `PICKED` and `PACKED`.
+
+The dashboard must clearly label the selected metric and its measurement unit.
+
+### 9.5 Warehouse Attribution
+
+Picking and packing events must be attributed to the warehouse responsible for the operation.
+
+Historical warehouse assignment information must be used where reassignment occurs.
+
+## 10. Filtering and Reporting Requirements
+
+The dashboard should support the following filters, subject to implementation approval:
+
+- Reporting date.
+- Reporting date range.
+- Warehouse.
+- Order lifecycle status.
+- SLA breach status.
+
+The dashboard must validate filter inputs and return results consistent with the selected reporting period.
+
+If no records match the selected filters, the dashboard must display an appropriate empty state rather than an error or fabricated metric.
+
+## 11. Error Handling
+
+The system must handle the following scenarios:
+
+| Scenario | Expected Behaviour |
+|---|---|
+| User is not authenticated | Reject dashboard access |
+| User does not have `ADMIN` role | Reject dashboard access |
+| Invalid reporting date | Return a validation error |
+| Invalid warehouse filter | Return a validation error |
+| Warehouse capacity configuration missing | Flag the metric as unavailable |
+| Configured capacity is zero or negative | Reject or flag the capacity calculation |
+| SLA configuration missing | Flag affected SLA metrics as unavailable |
+| Required lifecycle data unavailable | Return an appropriate service error |
+| Picking or packing history unavailable | Flag affected throughput metrics as unavailable |
+| No orders match filters | Return an empty result with zero qualifying records |
+| Dashboard data source unavailable | Return an appropriate service error |
+
+The system must not substitute invented data when a required metric cannot be calculated.
+
+## 12. Audit and Logging Requirements
+
+The system must:
+
+- Record administrative dashboard access where required by the security policy.
+- Record the authenticated administrator identity.
+- Record relevant reporting filters used for dashboard requests.
+- Include request correlation IDs in structured application logs.
+- Record dashboard data refresh timestamps.
+- Avoid logging customer personal information in plaintext.
+- Preserve the integrity of the underlying order, warehouse, inventory, picking, and packing records.
+
+Dashboard access must not modify the underlying operational records.
+
+## 13. Security Requirements
+
+- Only authenticated administrators may access dashboard endpoints.
+- Role authorisation must be enforced at the controller or approved application boundary.
+- Dashboard APIs must not rely solely on frontend visibility controls.
+- Customer personal information must not be exposed unnecessarily.
+- Administrative reporting endpoints must validate all filters.
+- Dashboard responses must not expose secrets, credentials, or internal configuration.
+- Read-only reporting access must not provide a route for modifying operational data.
+
+## 14. Acceptance Criteria
+
+The implementation will be considered compliant when:
+
+- [ ] Only authenticated `ADMIN` users can access the dashboard.
+- [ ] Warehouse capacity utilisation is displayed for relevant warehouses.
+- [ ] Capacity calculations use approved capacity definitions.
+- [ ] Fulfillment SLA breaches are identified using approved thresholds.
+- [ ] The dashboard distinguishes breached and non-breached orders.
+- [ ] Daily order volumes are grouped by lifecycle status.
+- [ ] The reporting date and timezone rules are applied consistently.
+- [ ] Pick-pack throughput is displayed per warehouse.
+- [ ] Throughput is calculated from recorded picking and packing events.
+- [ ] Reporting filters return accurate results.
+- [ ] Empty datasets are handled correctly.
+- [ ] Unavailable or invalid metrics are identified rather than fabricated.
+- [ ] Dashboard refresh timestamps are displayed.
+- [ ] Dashboard operations are read-only.
+- [ ] Automated tests cover metric calculations, filtering, authorisation, and missing data.
+
+## 15. Dependencies
+
+| Dependency | Relationship |
+|---|---|
+| AC-03 — Warehouse Routing | Provides warehouse assignment and capacity-related information |
+| AC-04 — Order Lifecycle | Provides lifecycle states and transition history |
+| AC-06 — Warehouse Picking | Provides successful picking records |
+| AC-07 — Shipping Management | Provides shipment preparation information where required |
+| AC-09 — Order Tracking | Uses consistent lifecycle and warehouse history |
+| NFR-03 | Prohibits plaintext customer PII in logs |
+| NFR-04 | Defines authentication and ADMIN authorisation |
+| NFR-06 | Requires structured logs with correlation IDs and order IDs |
+| NFR-08 | Requires architectural rules to be enforced through tests |
+
+## 16. Open Decisions Requiring Human Approval
+
+The following decisions must be resolved before implementation:
+
+1. **Capacity definition:** What exactly constitutes consumed warehouse capacity?
+2. **Capacity source:** Which service or data model supplies configured and consumed capacity?
+3. **SLA definitions:** What fulfillment SLA thresholds apply, and do they vary by warehouse, order type, or shipping zone?
+4. **SLA start event:** Does SLA measurement begin at order creation, confirmation, or another approved event?
+5. **SLA completion milestone:** Is the target milestone `PACKED`, `SHIPPED`, or another lifecycle state?
+6. **Approaching SLA:** How far ahead of the deadline should an order be flagged as approaching a breach?
+7. **Daily order-volume definition:** Should the dashboard show end-of-day status counts or status-transition counts during the day?
+8. **Reporting timezone:** Which timezone defines reporting-day boundaries?
+9. **Throughput formula:** Which pick-pack measurement units and formulas are required?
+10. **Reporting periods:** Should administrators be able to view daily, weekly, and monthly metrics?
+11. **Data refresh frequency:** Should the dashboard refresh on demand, at a scheduled interval, or continuously?
+12. **Warehouse reassignment:** How should orders reassigned between warehouses be attributed in historical throughput and capacity metrics?
+13. **Dashboard presentation:** Which visualisations and export formats, if any, are required?
+
+These decisions must be reviewed before implementation agents generate production code.
+
+## 17. Governance
+
+This specification follows the project governance rules:
+
+- Production code, tests, and database migrations must be generated by Claude Code agents.
+- Human changes to requirements must be reflected in the approved specification before code regeneration.
+- Changes must be submitted through a reviewed GitLab Merge Request.
+- Only synthetic data may be used during development and testing.
+
+**End of Admin Dashboard Specification**

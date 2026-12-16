@@ -1,0 +1,96 @@
+Act as the Senior Solution Architect and Specification Author for the E-Commerce Order Fulfillment Platform.
+
+The human architect has approved the following decision:
+
+Create one combined specification:
+specs/pick_pack_ship_spec.md
+
+Consolidate the existing:
+- specs/picking_spec.md (AC-06)
+- specs/shipping_spec.md (AC-07)
+
+Add a dedicated PACKING section to cover the missing warehouse packing process between picking and shipping.
+
+IMPORTANT GOVERNANCE RULES:
+- Specifications are the source of truth.
+- Preserve all existing approved requirements and business rules.
+- Do not silently resolve open decisions.
+- Do not generate production code, tests, or database migrations.
+- Do not modify unrelated specification files.
+- Do not commit, push, or merge anything.
+
+REQUIREMENTS:
+
+1. PICKING — AC-06
+Preserve all existing picking requirements, business rules, workflows, authorization requirements, data requirements, exception handling, audit requirements, and acceptance criteria from picking_spec.md.
+
+Resolve no open decisions without human approval.
+
+2. PACKING — Dedicated section
+Define:
+- Preconditions: order must be PICKED.
+- Only authorized warehouse workers may pack orders assigned to their warehouse.
+- Verify package contents against the successfully picked items.
+- Define package records, package weight, dimensions, and packaging details.
+- Record packing actor, warehouse, timestamp, and order reference.
+- Define the PICKED → PACKED transition.
+- Define packing failure and duplicate-request handling.
+- Define audit history and idempotency.
+- Define how successful packing triggers shipping-label generation.
+
+Do not invent packaging standards, package limits, weight units, or business policies. Mark unresolved matters as open decisions.
+
+3. SHIPPING — AC-07
+Preserve all existing shipping requirements, including:
+- Stubbed shipping provider.
+- Shipping cost calculated using zone and weight rules.
+- Fixed-point Decimal monetary calculations.
+- Immutable tracking ID.
+- Label-generation idempotency.
+- Shipping history and error handling.
+- All existing acceptance criteria and open decisions.
+
+Clearly distinguish:
+- PACKED: order is packed and the shipping label can be generated.
+- SHIPPED: physical carrier handover has occurred.
+
+Do not automatically mark an order SHIPPED merely because a shipping label was generated.
+
+4. STRUCTURE
+Create a complete, professionally organized specification with:
+- Purpose and scope.
+- AC-06 and AC-07 traceability.
+- Dependencies.
+- Business rules.
+- Workflow and lifecycle transitions.
+- Data requirements.
+- Authorization and security.
+- Error handling.
+- Audit and idempotency.
+- Acceptance criteria.
+- Testing requirements.
+- Open decisions.
+- Cross-references.
+
+Keep picking, packing, and shipping clearly separated while treating them as one end-to-end workflow.
+
+5. CROSS-REFERENCE HANDLING
+Identify references in other specifications that point to the old picking_spec.md or shipping_spec.md.
+
+Do not update unrelated files automatically. Report the exact references that will need updating after human review.
+
+6. FILE HANDLING
+Create specs/pick_pack_ship_spec.md.
+
+Keep the original picking_spec.md and shipping_spec.md unchanged for now. They will be retired only after human review and approval.
+
+7. FINAL REPORT
+Report:
+- New file created.
+- Requirements successfully preserved.
+- Any missing content from the original files.
+- Open decisions.
+- Cross-references requiring updates.
+- Any contradictions discovered.
+
+Before finishing, verify that the original two files were not modified.

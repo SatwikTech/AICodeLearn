@@ -1,0 +1,28 @@
+Perform a read-only Stage 2 specification assessment for the E-Commerce Order Fulfillment Platform.
+
+The approved architecture decision register is:
+
+`docs/architecture-decisions.md`
+
+Read these files completely:
+
+- `CLAUDE.md`
+- `.claude/rules/development-governance.md`
+- `docs/architecture-decisions.md`
+- `specs/app_spec.md`
+- `specs/validation_spec.md`
+- `specs/warehouse_routing_spec.md`
+- `specs/inventory_spec.md`
+- `specs/order_lifecycle_spec.md`
+
+The purpose is to identify every necessary correction before editing the Stage 2 specifications.
+
+## 1. Validation specification
+
+Review `specs/validation_spec.md` against D1, D6, D7, D8, D17, D23, D26, D27, D28 and D35.
+
+Pay particular attention to:
+
+- Validation is a processing step, not a primary lifecycle state.
+- Initial validation occurs while the order is CREATED.
+-

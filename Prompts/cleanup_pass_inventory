@@ -1,0 +1,44 @@
+Perform the final cleanup pass for the inventory and cancellation specification reconciliation.
+
+**You are authorized to modify only these two files:**
+1. `specs/cancellation_spec.md`
+2. `specs/app_spec.md`
+
+You may read `docs/architecture-decisions.md` and `specs/inventory_spec.md` for verification, but do not modify either file.
+
+### 1. Cancellation specification
+In `specs/cancellation_spec.md`:
+- Locate Section 15, open decision item 1 concerning cancellation eligibility/states.
+- Verify that D24 in `docs/architecture-decisions.md` fully resolves this decision.
+- If confirmed, mark item 1 as resolved and explicitly reference D24.
+- Preserve all other open decisions and their numbering.
+
+### 2. Application specification
+In `specs/app_spec.md`:
+- Update the document header's architecture-decision coverage from D1–D35 to D1–D36.
+- Update the corresponding D1–D35 reference in Section 1 to D1–D36.
+- In Section 19, revise the heading or introductory wording that currently says all listed decisions remain open, because item 15 has been resolved. Clearly distinguish resolved items from genuinely open items.
+- Preserve all other content and decision statuses.
+
+### 3. Verify the inventory dependency
+Read Section 7, item 37, in `docs/architecture-decisions.md` and compare its stated inventory-specification dependency with `specs/inventory_spec.md`, particularly Section 13.
+
+- Verify whether the inventory specification's AC-04 dependency update fully addresses the register requirement.
+- If it does, report that finding.
+- If it does not, explain the exact remaining gap and recommend a correction. **Do not modify `specs/inventory_spec.md`**; request separate authorization before making any additional edit.
+
+### 4. Final verification
+After the changes:
+- Re-read both modified files.
+- Confirm the three authorized cleanup changes were applied correctly.
+- Confirm unrelated open decisions remain open and numbering is preserved.
+- Confirm all specification statuses remain Draft/Pending Approval.
+- Run `git status --short` and report the result.
+- Report exactly which files changed.
+
+**Strict boundaries:**
+- Do not modify any other file.
+- Do not edit the architecture decision register.
+- Do not create a new architecture decision.
+- Do not commit, stage, push, or merge anything.
+- Do not implement production code or tests.

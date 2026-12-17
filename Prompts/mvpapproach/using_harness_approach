@@ -1,0 +1,45 @@
+We need to start using the installed Claude Harness Engine plugin as part of this project's MVP workflow.
+
+The plugin is installed at:
+
+`C:\CaludeTools\claude_harness_eng_v1\.claude`
+
+It is launched using:
+
+`claude --plugin-dir "C:\CaludeTools\claude_harness_eng_v1\.claude"`
+
+The plugin and its review/scaffold commands were previously verified as discoverable.
+
+## Task: Inspect the Harness review workflow
+
+1. Inspect the installed Harness plugin manifest and the implementation/instructions for its review command.
+2. Identify:
+   - What the review command actually does.
+   - Which agents, skills, hooks, or scripts it invokes.
+   - Whether it reads project specifications and governance rules.
+   - Whether it modifies files, creates reports, stages files, or runs Git commands.
+   - Whether it can operate in read-only mode.
+3. Determine how we can use it to review our H2 documentation correction without changing unrelated files.
+4. Recommend the safest invocation and any required configuration.
+
+## Restrictions
+
+- Inspection only.
+- Do not execute the review or scaffold command yet.
+- Do not install, update, or modify the Harness plugin.
+- Do not modify project files or configuration.
+- Do not create agents or skills yet.
+- Do not run Git commands that change repository state.
+- Do not commit, push, or merge.
+
+## Output
+
+Provide:
+1. Files inspected.
+2. Review command execution flow.
+3. Potential side effects.
+4. Whether read-only review is supported.
+5. Recommended command for our H2 review.
+6. Any limitations or risks.
+
+Stop after reporting. Wait for human approval before executing anything.

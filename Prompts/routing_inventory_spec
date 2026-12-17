@@ -1,0 +1,60 @@
+Perform a comprehensive READ-ONLY architecture reconciliation review of `specs/inventory_spec.md`.
+
+This is an analysis-only task. Do not edit any files. Do not stage, commit, push or merge. Do not run Git operations that change repository state.
+
+Read the complete inventory specification, including all sections, acceptance criteria, test cases, open decisions and change history.
+
+Cross-check it against:
+
+1. `docs/architecture-decisions.md` — all approved decisions D1–D36.
+2. `specs/app_spec.md`
+3. `specs/order_intake_spec.md`
+4. `specs/validation_spec.md`
+5. `specs/warehouse_routing_spec.md` version 1.2
+6. `specs/order_lifecycle_spec.md`
+7. `specs/cancellation_spec.md`
+8. `specs/pick_pack_ship_spec.md`
+
+Pay particular attention to:
+
+- D6: inventory availability checks, no reservation during validation or routing, and deduction only at confirmation.
+- D7 and D27: insufficient-stock outcomes and stage-specific reason codes.
+- D8: one warehouse must fulfil the complete order; no split fulfilment.
+- D9: cancellation restoration to the original assigned warehouse, including PICKED orders, and no restoration when no prior deduction exists.
+- D10: PostgreSQL row locking, rechecking stock under lock, atomic deduction/restoration, idempotency and consistent lock ordering.
+- D31: append-only inventory transaction history and consistency with mutable balance projections.
+- D35: ON_HOLD recovery and direct transition to CONFIRMED after successful revalidation, routing and atomic confirmation.
+- D36: lifecycle service exclusively owns order-state transitions; inventory operations must not independently change order state; inventory changes, lifecycle transitions where applicable, and corresponding history records must be transactionally consistent.
+
+Also verify:
+- Inventory model and per-warehouse/per-product balance semantics.
+- Concurrent confirmation and cancellation/restoration behaviour.
+- Prevention of negative inventory and duplicate deductions/restorations.
+- Handling of technical failures versus business failures.
+- SYSTEM actor and human-role boundaries.
+- Audit fields, UTC timestamps, correlation IDs and PII-safe logging.
+- Database constraints, migration requirements and append-only protections.
+- API contracts, acceptance criteria, test coverage and open decisions.
+- Consistency with the lifecycle, validation, routing and cancellation specifications.
+
+For every finding, provide:
+1. Finding ID.
+2. Exact section and line number.
+3. Current wording or a concise description of the conflict.
+4. Relevant decision/specification reference.
+5. Why it is a conflict, omission, ambiguity or already-resolved question.
+6. Recommended correction.
+7. Whether the point is already decided or must remain open.
+
+Separate findings into:
+- Confirmed conflicts requiring correction.
+- Missing requirements.
+- Ambiguities requiring clarification.
+- Correctly aligned requirements.
+- Existing open decisions that must remain open.
+
+Do not invent new architecture decisions or resolve open decisions by assumption.
+
+Finish with a proposed, numbered correction plan for my review and approval.
+
+Report the file's current draft/version status and Git status. Stop after presenting the review.

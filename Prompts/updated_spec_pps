@@ -1,0 +1,47 @@
+Apply the architect-approved D36 correction to exactly one file:
+
+`specs/pick_pack_ship_spec.md`
+
+### Authorized changes
+
+Make only these three wording corrections:
+
+1. **§5 — CONFIRMED → PICKED transition row**
+
+   Explicitly state that the picking record and lifecycle event are committed together through the lifecycle service (D36).
+
+2. **§9 — Step 12**
+
+   Replace the wording that implies picking directly changes order state with:
+
+   "Request the lifecycle service to transition the order from CONFIRMED to PICKED (D36)."
+
+3. **§12 — Successful picking outcome**
+
+   Explicitly state that the picking operation reports success and the lifecycle service performs the CONFIRMED → PICKED transition (D36).
+
+### Mandatory constraints
+
+- Modify only `specs/pick_pack_ship_spec.md`.
+- Preserve all existing picking validation rules and D4 Option A outcomes.
+- Preserve D31 transactional consistency and D36 lifecycle ownership.
+- Do not introduce any new architecture decision or D37.
+- Do not change the architecture decision register.
+- Do not change any other specification.
+- Do not resolve or alter any open decision, including PICK-OD-03, PACK-OD-08 or PACK-OD-14.
+- Do not modify production code, tests, migrations or configuration.
+- Do not stage, commit, push or merge anything.
+- Preserve the document's Draft status.
+
+### Verification after editing
+
+Read back all three changed locations and confirm:
+
+1. Picking reports successful completion; it does not independently own the state transition.
+2. The lifecycle service performs CONFIRMED → PICKED.
+3. The picking record, lifecycle event and state transition remain transactionally consistent.
+4. Inventory is not deducted a second time.
+5. D4 Option A behavior remains unchanged.
+6. No other file was modified.
+
+Report the exact changes, line references, verification results and Git status. Stop after reporting.

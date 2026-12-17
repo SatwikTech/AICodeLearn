@@ -1,0 +1,94 @@
+You are authorized to revise ONLY `specs/warehouse_routing_spec.md` for the E-Commerce Order Fulfillment Platform.
+
+The user has approved two additional architectural clarifications:
+
+A. Failed routing attempts must not create a successful warehouse assignment or change, overwrite or erase an existing successful assignment. Failed attempts must still be recorded in append-only routing/audit history.
+
+B. Routing must be idempotent. Repeated processing of the same routing request must not create duplicate successful assignments or duplicate effects.
+
+Apply the following nine corrections.
+
+1. INITIAL ROUTING VS ON_HOLD RECOVERY
+   - Initial routing business failure: CREATED transitions to ON_HOLD with the applicable approved reason code.
+   - Recovery routing business failure: the order remains ON_HOLD; do not create another lifecycle transition. Update applicable reason codes and append the failed attempt to history.
+   - Successful recovery: order remains ON_HOLD during revalidation and routing, then transitions directly to CONFIRMED through the lifecycle service.
+   - Apply consistently to Sections 8.2, 10, WR-10, WR-11 and related tests.
+   - Follow D27, D35 and the reconciled lifecycle and validation specifications.
+
+2. FAILED-ATTEMPT AUDIT FIELDS
+   Explicitly list the required fields for every failed routing attempt:
+   - event type
+   - actor
+   - UTC timestamp
+   - correlation ID
+   - business reference
+   - order ID where applicable
+   - routing stage
+   - outcome
+   - reason code
+   Align with D31, D23 and D34.
+   Update Sections 8.2 and 12 and WR-22. Ensure WR-21 does not merely refer generically to D31 fields.
+
+3. FAILED ROUTING AND ASSIGNMENT RECORDS
+   - Incorporate approved clarification A.
+   - Distinguish a failed routing-attempt audit event from a successful warehouse-assignment record.
+   - Do not attribute the no-assignment rule to D27 as though D27 explicitly states it. Identify it as an approved specification-level architectural clarification.
+   - A failed attempt must not modify an existing successful assignment.
+
+4. REASSIGNMENT
+   - Section 3.2 must not state that reassignment is categorically prohibited.
+   - State that reassignment after successful assignment remains unresolved under Section 9, open decision 16.
+   - Do not invent reassignment permissions or behaviour.
+
+5. IDEMPOTENCY
+   - Incorporate approved clarification B and cite D26 and D31.
+   - Repeated processing of the same routing request must not create duplicate successful assignments or duplicate effects.
+   - Keep the technical idempotency-key mechanism, scope and retention open if not already decided.
+   - Update relevant acceptance criteria and tests.
+
+6. CAPACITY SNAPSHOT
+   - Cite D21 and state that capacity usage and assignments must be recorded.
+   - Keep the representation and exact snapshot fields open.
+   - Do not describe the entire capacity-recording requirement as undecided.
+
+7. FAILED REASSIGNMENT
+   - Explicitly state that a failed reassignment attempt cannot overwrite or erase a previous successful assignment.
+   - Keep successful reassignment behaviour unresolved under open decision 16.
+   - Add or update an acceptance criterion and test.
+
+8. ASSIGNMENT EVENT TYPE
+   - Add an explicit event type to the successful assignment record, consistent with D31.
+   - Do not invent an event-name convention if one has not been approved; mark the exact event-name convention open if necessary.
+
+9. TRANSACTION SCOPE
+   - Under open decision 2, explicitly retain the question of whether successful assignment and a lifecycle transition, if one is triggered, must share a transaction.
+   - Do not infer that D36 decides this. D36 specifies transaction coupling for lifecycle transitions that change inventory; routing itself does not change inventory.
+   - Any order-state transition must still be performed by the lifecycle service.
+
+STRICT BOUNDARIES:
+- Modify only `specs/warehouse_routing_spec.md`.
+- Do not edit `docs/architecture-decisions.md` or any other specification.
+- Do not change approved D1–D36 decisions.
+- Do not create D37.
+- Do not resolve other open decisions or invent business rules.
+- Preserve all existing valid requirements and section numbering where practical.
+- Preserve the draft status. Do not mark the specification formally approved.
+- Do not stage, commit, push, merge or otherwise change Git state.
+
+After editing, perform a complete read-only review of the entire revised file, not just text searches.
+
+Verification must confirm:
+- Initial and recovery routing failures have distinct state-handling rules.
+- Failed attempts are auditable with all required fields.
+- Failed attempts do not create or overwrite successful assignments.
+- Idempotency is explicit.
+- Capacity usage and assignments are recorded.
+- Successful assignment event type is present.
+- Reassignment and transaction scope remain appropriately open.
+- D20, D21, D27, D35 and D36 remain correctly interpreted.
+- Acceptance criteria and tests reflect the corrections.
+- No retired reason codes are active business outcomes.
+- Only the target file changed.
+- The document remains a draft.
+
+Report exact sections changed, open decisions retained, verification results and Git status. Stop after reporting.

@@ -1,0 +1,69 @@
+
+Implement the approved shipping-address clarification in exactly these four files:
+
+1. specs/order_intake_spec.md
+2. specs/validation_spec.md
+3. specs/order_lifecycle_spec.md
+4. docs/business-case.md
+
+## Approved clarification
+
+A. Missing shipping address or missing mandatory address fields:
+- Reject the order during intake, before it enters CREATED.
+- Do not create an order in ON_HOLD for this condition.
+- Classify this as an intake business-contract failure.
+- Record a safe audit entry without exposing customer PII.
+- The exact machine-readable error code remains open under D17.
+- The exact list of mandatory address fields remains open. Do not invent or approve specific fields.
+
+B. Address supplied but malformed or invalid:
+- Accept the order into CREATED if all intake contract requirements are otherwise satisfied.
+- Perform address-format/content validation under AC-02.
+- If validation fails, transition the order to ON_HOLD with an appropriate approved reason code.
+- Preserve the existing technical-failure rules: technical failures must not be misclassified as business validation failures and must preserve the last valid state.
+
+## Required file-specific work
+
+1. order_intake_spec.md
+   - Explicitly distinguish missing mandatory address information from an invalid address format.
+   - Ensure missing mandatory address information is rejected before CREATED.
+   - Preserve the unresolved exact mandatory-field list and error-code decision.
+
+2. validation_spec.md
+   - Confirm AC-02 validates the format/content of an address that was supplied at intake.
+   - Ensure missing mandatory address information is not treated as an ON_HOLD validation failure.
+   - Preserve existing validation stages, reason-code rules, D26/D35 recovery behavior, and technical-failure handling.
+
+3. order_lifecycle_spec.md
+   - Correct the conflicting lifecycle outcome that currently classifies a missing required shipping address as an ON_HOLD condition.
+   - Make clear that ON_HOLD may result from address validation failure when an address was supplied but is invalid.
+   - Preserve all other approved lifecycle transitions and D24, D28, D35 and D36 requirements.
+
+4. business-case.md
+   - Align the AC-02 description and relevant business rules with the approved distinction.
+   - Do not introduce new business requirements or change unrelated content.
+
+## Strict safeguards
+
+- Modify only the four named files.
+- Do not modify docs/architecture-decisions.md or create D37.
+- Do not change any other architecture decisions or unresolved decision items.
+- Do not invent mandatory address fields, reason codes, error codes, or HTTP status mappings.
+- Do not change unrelated wording or perform broad rewrites.
+- Preserve existing document structure, versioning conventions, and change-history conventions.
+- Keep all specifications in Draft status.
+- Do not create production code, tests, migrations, or configuration.
+- Do not run Git commit, push, merge, checkout, reset, or other Git state-changing commands.
+
+## Verification and report
+
+After editing:
+1. Read the changed sections in all four files.
+2. Search all four files for contradictory statements about missing addresses and invalid address formats.
+3. Verify that missing mandatory address information cannot produce CREATED or ON_HOLD.
+4. Verify that a supplied but invalid address can produce ON_HOLD through AC-02.
+5. Verify that the exact mandatory address fields and error code remain unresolved.
+6. Run git status --short for reporting only. Do not stage or commit anything.
+7. Report the exact sections changed, any unresolved issues, and confirm that no files outside the four-file scope were modified by this task.
+
+If an existing requirement makes the approved clarification impossible to apply without changing another file, stop and report the conflict instead of modifying that other file.

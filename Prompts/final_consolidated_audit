@@ -1,0 +1,320 @@
+# Task: Final Consolidated Specification Audit — E-Commerce Order Fulfillment Platform
+
+Act as the lead specification auditor and architecture-compliance reviewer.
+
+Perform a comprehensive, READ-ONLY audit of the entire E-Commerce Order Fulfillment Platform specification set.
+
+Your objective is to identify contradictions, omissions, unresolved dependencies, outdated references and deviations from approved architecture decisions.
+
+## 1. Strict execution restrictions
+
+This is an audit-only task.
+
+- DO NOT modify any file.
+- DO NOT create, delete or rename files.
+- DO NOT create new architecture decisions.
+- DO NOT change D1–D36.
+- DO NOT resolve open decisions independently.
+- DO NOT generate production code, tests or migrations.
+- DO NOT commit, push, merge or switch branches.
+- DO NOT run commands that modify the repository.
+- Preserve all existing Draft statuses.
+
+You may inspect files, run read-only verification commands and examine Git status.
+
+## 2. Files to audit
+
+Read the complete current contents of:
+
+### Architecture and governance
+- `CLAUDE.md`
+- `.claude/rules/development-governance.md`
+- `docs/architecture-decisions.md`
+- `docs/business-case.md`
+
+### Core specifications
+- `specs/app_spec.md`
+- `specs/order_intake_spec.md`
+- `specs/validation_spec.md`
+
+### Functional specifications
+- `specs/warehouse_routing_spec.md`
+- `specs/order_lifecycle_spec.md`
+- `specs/inventory_spec.md`
+- `specs/picking_spec.md`
+- `specs/shipping_spec.md`
+- `specs/pick_pack_ship_spec.md`
+- `specs/cancellation_spec.md`
+- `specs/order_tracking_spec.md`
+- `specs/admin_dashboard_spec.md`
+
+Read every relevant section completely. Do not rely on previous audit reports or remembered excerpts.
+
+## 3. Architecture decision compliance
+
+Verify the specifications against every approved decision D1–D36.
+
+Pay particular attention to:
+
+- D5: SYSTEM actor versus human roles.
+- D6–D10: stock validation, single-warehouse routing, inventory locking and restoration.
+- D11–D12: stubbed carrier acceptance, label generation and shipping lifecycle.
+- D13 and D30: authorization and warehouse access.
+- D17: error contract and technical/business failure distinction.
+- D20–D22: routing, capacity and SLA.
+- D23: UTC timestamps.
+- D24–D26: cancellation, refunds and ON_HOLD recovery.
+- D28: upstream intake contract.
+- D31: append-only events and transactional consistency.
+- D32: returns.
+- D33: cursor pagination.
+- D34: structured logging and PII protection.
+- D35: ON_HOLD recovery.
+- D36: lifecycle service as sole owner of state transitions.
+
+Check that no specification silently contradicts an approved decision.
+
+## 4. Cross-specification consistency checks
+
+Perform a systematic comparison across the entire specification set.
+
+### A. Order lifecycle
+Verify every valid and invalid transition, including:
+- CREATED
+- CONFIRMED
+- PICKED
+- PACKED
+- SHIPPED
+- OUT_FOR_DELIVERY
+- DELIVERED
+- ON_HOLD
+- CANCELLED
+- RETURN_INITIATED
+
+Check cancellation, recovery and return paths.
+
+### B. Inventory
+Verify:
+- Preliminary stock validation.
+- Single-warehouse whole-order assignment.
+- Locked final stock recheck and deduction.
+- Atomic all-or-nothing deduction.
+- No negative inventory.
+- Restoration to original warehouse.
+- Cancellation after PICKED.
+- No second deduction during picking.
+- Lifecycle-service ownership of transitions.
+- Transactional consistency of inventory and history.
+
+### C. Warehouse routing
+Verify:
+- Proximity-first selection.
+- Capacity tie-breaking.
+- Stable warehouse ID tie-breaking.
+- No split fulfillment.
+- Failed routing attempts do not overwrite successful assignments.
+- Recovery routing remains consistent with D35.
+- Assignment and reassignment semantics are consistently described.
+
+### D. Picking, packing and shipping
+Compare `picking_spec.md`, `shipping_spec.md` and `pick_pack_ship_spec.md`.
+
+Identify:
+- Superseded specifications that still contain authoritative-looking rules.
+- Conflicting requirements.
+- Outdated cross-references.
+- Conflicting acceptance criteria or open decisions.
+
+Verify the approved carrier workflow:
+
+1. PACKED.
+2. SYSTEM generates shipping label.
+3. Label generation alone does not trigger SHIPPED.
+4. Stubbed carrier acceptance is the handover event.
+5. Acceptance triggers PACKED → SHIPPED.
+6. Acceptance event and lifecycle transition are transactionally consistent.
+7. Duplicate acceptance is idempotent.
+8. SYSTEM-owned carrier event processor handles simulated delivery events.
+9. OUT_FOR_DELIVERY and DELIVERED transitions are coordinated through the lifecycle service.
+10. Tracking service remains read-only.
+
+Do not assume unresolved carrier event naming or physical handover details are settled.
+
+### E. Customer identity and security
+Verify:
+- `user_id` and `customer_id` are distinct.
+- Authenticated user identity is mapped to the customer business record.
+- Customer ownership is never determined from a customer-supplied ID.
+- CUSTOMER accesses own orders only.
+- WAREHOUSE_WORKER accesses currently assigned-warehouse orders only.
+- ADMIN accesses all warehouses.
+- SYSTEM is not a human tracking user.
+- Tracking and cancellation use uniform not-found behavior.
+- No customer PII or credentials are exposed in logs or customer responses.
+
+### F. Tracking and audit
+Verify:
+- Timeline comes from persisted records.
+- Failed lifecycle attempts are excluded from successful-transition timeline.
+- Actor labels are customer-safe.
+- ON_HOLD reason visibility is restricted.
+- Return and refund visibility follows approved rules.
+- Read-only consistent database snapshot.
+- D33 pagination defaults and maximum.
+- `transitioned_at` and `event_id` ordering.
+- UTC timestamp representation.
+- D31 minimum event fields.
+- D34 structured logging.
+
+### G. Cancellation and refunds
+Verify:
+- D24 cancellation eligibility.
+- D9 inventory restoration.
+- D25 refund behavior.
+- Refund-provider technical failures.
+- Idempotent retry behavior.
+- ON_HOLD cancellation.
+- Uniform not-found behavior.
+- D36 transactional ownership.
+
+### H. Admin dashboard
+Verify:
+- ADMIN-only access.
+- Warehouse capacity utilisation.
+- SLA breach calculation.
+- Daily order volume by status.
+- Pick-pack throughput.
+- No conflict with tracking access restrictions.
+- Metrics are derived from authoritative persisted data.
+
+## 5. Superseded specification assessment
+
+Explicitly determine the authority relationship among:
+
+- `picking_spec.md`
+- `shipping_spec.md`
+- `pick_pack_ship_spec.md`
+
+Do not assume the older files are deleted or formally superseded.
+
+Identify:
+- Which document is authoritative for each requirement.
+- Which older requirements remain valid.
+- Which sections are outdated.
+- Which cross-references must be updated.
+- Whether the combined specification completely covers AC-06 and AC-07.
+
+Recommend a safe document-governance approach without modifying files.
+
+## 6. Open-decision integrity
+
+Inspect Section 6 and Section 7 of `docs/architecture-decisions.md`, plus all specification open-decision registers.
+
+Verify:
+- Every unresolved issue remains open.
+- Resolved items are marked consistently.
+- No decision is accidentally treated as approved.
+- No D37 or new architecture decision exists.
+- Cross-specification dependencies are accurately represented.
+- No open item was silently closed merely because one specification was updated.
+
+Pay special attention to:
+- Customer-account mapping implementation.
+- Error-code catalogue.
+- Warehouse reassignment mechanics.
+- Event naming and schema.
+- Tracking ID uniqueness.
+- Carrier stub contract.
+- Physical handover.
+- Refund and return display details.
+- Idempotency keys and retention.
+- API field-level permissions.
+- Updated timestamp semantics.
+
+## 7. Specification completeness
+
+Check each specification for:
+
+- Purpose and scope.
+- Business rules.
+- Data requirements.
+- Preconditions and postconditions.
+- Failure handling.
+- Authorization.
+- Audit requirements.
+- Acceptance criteria.
+- Testable requirements.
+- Dependencies.
+- Open decisions.
+- Version and change history.
+- Accurate architecture decision references.
+
+Identify missing or weak acceptance criteria.
+
+## 8. Governance and Git verification
+
+Inspect:
+- `CLAUDE.md`.
+- `.claude/rules/development-governance.md`.
+- `.gitignore`.
+- `.mcp.json` if present.
+- Git branch and status.
+
+Verify the four governance rules:
+1. No-Hand-Coding Rule.
+2. Spec-Is-Truth Rule.
+3. PR-Only Merge Rule.
+4. Synthetic-Data Rule.
+
+Do not modify Git configuration or repository files.
+
+Report tracked versus untracked files accurately. Do not claim that a file is unchanged merely because Git cannot show its uncommitted diff.
+
+## 9. Required final report
+
+Produce the following report:
+
+### Part 1 — Executive summary
+Overall consistency and readiness assessment.
+
+### Part 2 — Critical architectural conflicts
+Only genuine conflicts that threaten correctness or approved architecture.
+
+### Part 3 — Major specification gaps
+Missing or incomplete requirements.
+
+### Part 4 — Minor inconsistencies
+Naming, formatting, cross-reference and documentation issues.
+
+### Part 5 — Superseded specification assessment
+Authority and recommended document governance.
+
+### Part 6 — Architecture decision compliance matrix
+For D1–D36, report:
+- Consistent.
+- Partially consistent.
+- Conflicting.
+- Not sufficiently specified.
+
+Include supporting file and section references.
+
+### Part 7 — Open-decision register reconciliation
+List unresolved, resolved and incorrectly classified items.
+
+### Part 8 — Recommended correction sequence
+Give a prioritized, minimal-change plan.
+Separate:
+- Corrections that implement already approved decisions.
+- New questions requiring my approval.
+- Items that should remain open.
+
+### Part 9 — Final verification
+Confirm:
+- No files changed.
+- No decisions created.
+- No Git operations performed.
+- All specifications retain their current approval status.
+
+Provide the final `git status --short`.
+
+Be precise and evidence-based. Distinguish genuine contradictions from deliberate open decisions. Do not invent resolutions.

@@ -1,0 +1,232 @@
+# Task: Apply Approved Order Tracking Cross-Specification Reconciliation
+
+You are working in the E-Commerce Order Fulfillment Platform repository.
+
+Act as a specification-maintenance agent. Apply the previously approved order-tracking reconciliation decisions to exactly these six files:
+
+1. `specs/order_tracking_spec.md`
+2. `specs/cancellation_spec.md`
+3. `specs/pick_pack_ship_spec.md`
+4. `specs/order_lifecycle_spec.md`
+5. `specs/order_intake_spec.md`
+6. `specs/app_spec.md`
+
+## 1. Mandatory safeguards
+
+- Modify only the six authorized files listed above.
+- Do not modify `docs/architecture-decisions.md` or any other file.
+- Do not create D37 or any other new architecture decision.
+- Preserve all approved decisions D1–D36.
+- Preserve unresolved decisions and open questions. Do not invent answers.
+- Do not implement application code, tests, migrations or configuration.
+- Do not perform Git commits, pushes, merges or branch operations.
+- Keep all six specifications in Draft Pending Human Review and Approval.
+- Do not claim that a specification is formally approved.
+
+## 2. Before editing
+
+Read the complete current contents of all six files.
+
+Also inspect the relevant architecture decisions and reconciliation register entries in `docs/architecture-decisions.md`.
+
+Verify every proposed change against the actual current file contents. Do not rely on remembered excerpts or assumed section numbers.
+
+Produce a concise pre-edit plan identifying:
+- Sections to change in each file.
+- Approved decisions being applied.
+- Existing open decisions that must remain open.
+- Any genuine contradiction that cannot be resolved without another user decision.
+
+Do not modify unrelated content.
+
+## 3. Approved tracking decisions
+
+Apply the following to `specs/order_tracking_spec.md`:
+
+### Access control
+- CUSTOMER: own orders only.
+- WAREHOUSE_WORKER: orders currently assigned to their warehouse only.
+- ADMIN: all orders across warehouses.
+- SYSTEM: automated execution actor, not a human tracking user.
+- Enforce authorization server-side on every request.
+- Current warehouse assignment determines worker access.
+- Following reassignment, the previous warehouse's workers immediately lose access and the newly assigned warehouse's workers gain access.
+- Do not rely on cached or historical assignments for authorization.
+- Worker tracking access does not grant access to the ADMIN dashboard.
+- Preserve unresolved historical-assignment visibility and exact field-level permissions.
+
+### Uniform not-found behavior
+For CUSTOMER requests, a nonexistent order and an order belonging to another customer must return the same externally visible:
+- HTTP status.
+- Machine-readable error code.
+- Safe error message.
+
+Enforce ownership before returning order information. Do not invent the final error code; preserve the common API error-contract decision as open if it remains unresolved.
+
+### Consistent reads
+Read current order status, lifecycle history, warehouse assignment and shipping information from one consistent PostgreSQL snapshot within a read-only transaction.
+
+Do not modify lifecycle state or inventory from the tracking service. Do not introduce unnecessary inventory row locks.
+
+### Timeline pagination and ordering
+Apply D33:
+- Default page size: 20.
+- Maximum page size: 100.
+- Opaque `next_cursor`.
+- `has_more` and `limit` response fields.
+- Deterministic ordering.
+
+Use event timestamp as the primary ordering key and unique `event_id` as the secondary ordering key. Maintain consistent ordering in cursor pagination so events are not skipped or duplicated.
+
+### Event schema and actors
+Apply D31's minimum event requirements:
+- Event identifier.
+- Event type.
+- Actor.
+- Timestamp.
+- Correlation ID.
+- Business reference.
+
+Use D5's actor categories. Do not invent a complete event schema where lifecycle §17 leaves it open.
+
+Customer-facing actor labels:
+- CUSTOMER → Customer.
+- WAREHOUSE_WORKER → Warehouse team.
+- ADMIN → Administrator.
+- SYSTEM → System.
+
+Never expose internal actor IDs, employee IDs or user IDs in the customer timeline. Preserve actual actor identity in protected audit records.
+
+### ON_HOLD visibility
+- Display only explicitly approved customer-safe reason codes and descriptions.
+- `INSUFFICIENT_STOCK` and `NO_WAREHOUSE_CAPACITY` may be displayed as approved customer-visible reasons.
+- Keep proposed or unresolved codes, including `PAYMENT_PENDING`, hidden until their customer-facing treatment is approved.
+- Do not expose internal diagnostics, warehouse-specific stock quantities or PII.
+
+### Returns and refunds
+- Show the `RETURN_INITIATED` lifecycle event.
+- Show customer-safe return reason and return reference only when approved for customer visibility.
+- Show cancellation and refund status when available.
+- Never expose internal refund references, payment-provider diagnostics or sensitive transaction details.
+- Keep complete return and refund records in their authoritative records.
+
+### Logging
+Apply D34. Tracking logs must include:
+- Correlation ID.
+- Order ID.
+- Actor category and safe actor reference.
+- Operation.
+- UTC timestamp.
+- Outcome.
+
+Never log plaintext customer names, email addresses, phone numbers, shipping addresses, passwords, tokens, payment credentials or secrets.
+
+### Timestamps
+Apply D23:
+- PostgreSQL `TIMESTAMPTZ`.
+- UTC storage.
+- API timestamps serialized as ISO 8601 UTC using `Z`.
+- Use consistent timestamp field names when they represent the same underlying event.
+- Do not perform global field renaming without checking dependencies.
+- Display timezone remains open.
+
+### Errors and acceptance criteria
+Apply D17's stable error-code, safe-message and correlation-ID contract. Do not invent unresolved error codes.
+
+Add or update acceptance criteria and tests for the approved requirements above, including authorization, uniform not-found behavior, pagination, ordering, consistent reads, actor visibility, reason visibility, logging and read-only behavior.
+
+Explicitly exclude failed lifecycle attempts from the customer-facing successful-transition timeline.
+
+Add relevant architecture decision references and a version/change-history section. Use the existing document's conventions where possible.
+
+## 4. Cancellation specification
+
+In `specs/cancellation_spec.md`, align customer-facing order lookup and ownership failures with the approved uniform not-found behavior:
+
+- Same HTTP status, error code and safe message for nonexistent and non-owned orders.
+- Server-side ownership enforcement before returning order information.
+- Internal audit records may distinguish the actual cause.
+- Preserve D24, D25, D9, D31 and D36.
+- Do not change cancellation eligibility, refund behavior or inventory restoration rules.
+
+## 5. Carrier and delivery event reconciliation
+
+In `specs/pick_pack_ship_spec.md` and `specs/order_lifecycle_spec.md`, resolve the previously approved X-01 and X-02 interpretations.
+
+The approved carrier workflow is:
+
+1. Order reaches PACKED.
+2. SYSTEM generates the shipping label.
+3. Stubbed carrier acceptance is recorded as the handover event.
+4. Carrier acceptance triggers PACKED → SHIPPED.
+5. Label generation alone never triggers SHIPPED.
+6. Acceptance records timestamp, tracking ID, source and SYSTEM actor.
+7. Duplicate acceptance events are idempotent.
+
+Define the SYSTEM-owned stubbed carrier event processor:
+
+- Receives simulated carrier events.
+- Validates tracking IDs against persisted shipping records.
+- Persists accepted events with event type, timestamp, tracking ID, source and SYSTEM actor.
+- Coordinates valid lifecycle transitions through the lifecycle service.
+- Handles duplicate, stale and invalid events safely.
+- Prevents duplicate events from creating duplicate lifecycle transitions or timeline entries.
+- Leaves the tracking service strictly read-only.
+
+Ensure OUT_FOR_DELIVERY and DELIVERED events follow this ownership model.
+
+Do not introduce real carrier integrations.
+
+Preserve unresolved questions about tracking ID uniqueness, delivery event details and error handling where they are still open.
+
+Do not independently settle unresolved physical handover semantics beyond the already approved interpretation of carrier acceptance as the handover event.
+
+## 6. Customer identity boundary
+
+In `specs/order_intake_spec.md` and `specs/app_spec.md`, apply the approved X-03 clarification:
+
+- Authenticated accounts have a stable `user_id`.
+- Customer business records have a separate `customer_id`.
+- The backend resolves authenticated `user_id` to the corresponding customer record through an authoritative mapping.
+- Order ownership is checked using the resolved `customer_id`, never a customer-supplied identifier.
+- Upstream order intake must reference a valid customer business record.
+- Never assume `user_id` and `customer_id` are equal.
+- ADMIN and WAREHOUSE_WORKER authorization remains independent of customer ownership.
+
+Keep the mapping-table design, account-linking/provisioning mechanism and related operational details open unless already resolved in the current specifications.
+
+## 7. Cross-specification consistency
+
+Check that all six files agree on:
+- D5 actor model.
+- D11/D12 carrier workflow.
+- D13/D30 authorization.
+- D17 error contract.
+- D23 timestamps.
+- D25 refunds.
+- D31 event history and audit.
+- D32 returns.
+- D33 pagination.
+- D34 logging.
+- D36 lifecycle ownership.
+
+Do not change the architecture decision register or create new architecture decisions.
+
+## 8. Post-edit verification
+
+After editing:
+
+1. Confirm exactly the six authorized files changed.
+2. Confirm no other files were modified.
+3. Check all six documents remain Draft Pending Human Review and Approval.
+4. Verify no D37 or new architecture decision was created.
+5. Verify all unresolved decisions remain explicitly open.
+6. Check for contradictory carrier acceptance, tracking, delivery, actor, timestamp, ownership and error-contract statements.
+7. Check internal IDs and PII are not exposed in customer-facing tracking rules.
+8. Check all references to section numbers and decision IDs are accurate.
+9. Report exact sections changed in each file.
+10. Report any remaining gaps or conflicts without silently resolving them.
+
+Do not commit or push anything.
+
+Return a detailed implementation and verification report, including the final `git status --short` output.

@@ -1,0 +1,158 @@
+Apply the approved specification reconciliation corrections to `specs/validation_spec.md` only.
+
+## Strict scope and constraints
+
+1. Modify **only** `specs/validation_spec.md`.
+2. Do not modify, create, rename, delete, or reformat any other file.
+3. Do not perform any Git operations: no staging, committing, pushing, branching, or merging.
+4. Preserve the specification's current draft status. Do not mark it approved.
+5. Preserve existing requirements unless they conflict with the approved architecture decisions.
+6. Do not invent decisions for unresolved items. Clearly retain them as open or proposed.
+7. Do not assume validation acquires database row locks. This remains unresolved.
+8. Follow the approved architecture decision register (`docs/architecture-decisions.md`) and the reconciled lifecycle specification (`specs/order_lifecycle_spec.md`) as authoritative references.
+
+## Approved corrections to apply
+
+### 1. Intake versus validation boundary
+- Reject at intake, before an order enters `CREATED`, missing mandatory fields, invalid product identifiers, invalid quantities, and missing or unsupported payment statuses.
+- Do not describe these intake-rejection conditions as validation failures that move an order to `ON_HOLD`.
+- Validly received orders may enter `ON_HOLD` when subsequent business validation fails.
+- Keep the exact address field list and address-format rules open where not yet decided.
+
+### 2. ON_HOLD recovery
+- An order remains `ON_HOLD` throughout revalidation.
+- ADMIN may explicitly request revalidation and must provide a reason.
+- SYSTEM executes revalidation and may initiate it automatically, recording a system-generated trigger reason.
+- CUSTOMER and WAREHOUSE_WORKER cannot initiate revalidation.
+- After successful revalidation, route to one eligible warehouse and perform the final locked inventory recheck and atomic deduction.
+- Successful recovery transitions directly from `ON_HOLD` to `CONFIRMED`, never through `CREATED`.
+- If business checks still fail, the order remains `ON_HOLD`, with updated reason codes and audit history.
+- Preserve prior reason codes in history.
+- Keep the scope of checks to rerun and repeated-failure/recurrence rules open.
+
+### 3. Preliminary stock validation
+- For each requested product, preliminary validation checks whether at least one warehouse has sufficient available stock for that product.
+- This is not a single-warehouse fulfillment check; that belongs to routing.
+- Preliminary validation must not reserve or deduct inventory.
+- Keep validation locking behavior explicitly unresolved. Do not introduce row-locking assumptions.
+- Keep the precise definition of available stock, product-validity source, and quantity-validity details open where not approved.
+
+### 4. Address validation
+- Missing mandatory address fields belong to intake rejection.
+- Exact mandatory address fields remain open.
+- Address-format/business validation may occur after intake and may result in `ON_HOLD`.
+- Do not invent an address schema or format rules.
+
+### 5. Payment validation
+- Preserve `PAID` and `PENDING` as the accepted intake payment statuses.
+- `PAID` passes the payment check.
+- `PENDING` is accepted at intake but fails the payment validation required for confirmation and results in `ON_HOLD` with the applicable payment reason.
+- Missing or unsupported payment statuses are rejected at intake.
+
+### 6. Validation outcomes and reason codes
+- `INSUFFICIENT_STOCK` is an approved business reason code for preliminary validation failure when any requested product lacks sufficient stock in every warehouse.
+- Record that the failure occurred at the validation stage.
+- `NO_WAREHOUSE_CAPACITY` is a routing outcome, not a validation outcome.
+- Validation must not emit `NO_WAREHOUSE_CAPACITY`.
+- `NO_ELIGIBLE_WAREHOUSE` and `WAREHOUSE_UNAVAILABLE` are not separate business reason codes. Classify underlying business causes using the approved stock/capacity outcomes; technical availability failures remain technical failures.
+- Keep other reason codes proposed/open unless explicitly approved.
+- Keep the question of whether all validation failures should be collected in one attempt unresolved.
+
+### 7. Audit and lifecycle ownership
+- Include the relevant D31 audit/history fields: actor, event type, correlation ID, business reference, and timestamp.
+- Use SYSTEM as the actor for applicable automated processing.
+- Use UTC timestamps in ISO 8601 format; database timestamps use `TIMESTAMPTZ`, consistent with D23.
+- All order-state transitions must be owned by the lifecycle service under D36.
+- Persist lifecycle history and the corresponding current-state projection consistently in the same transaction under D31.
+- Validation must not independently change order state outside lifecycle-service ownership.
+
+### 8. Inventory reservation and persistence
+- Explicitly state that preliminary validation does not reserve or deduct stock, consistent with D6.
+- Keep inventory and lifecycle history/projection persistence consistent with D31.
+- Do not introduce inventory mutations into validation.
+
+### 9. Technical failures and retry behavior
+- Technical validation failures must not be converted into business `ON_HOLD` outcomes.
+- Preserve the last valid lifecycle state:
+  - `CREATED` during initial processing.
+  - `ON_HOLD` during recovery.
+- Record technical failure details safely and allow retry.
+- Keep retry limits, backoff policy, and the complete technical error-code catalogue open.
+
+### 10. Logging
+- Align logging language with D34.
+- Never log passwords, JWTs, signing secrets, payment credentials, or customer PII.
+- Include relevant order ID, actor, operation, UTC timestamp, outcome, and correlation ID where applicable.
+- Do not expose sensitive technical details in API error responses.
+
+### 11. Acceptance criteria
+Review and update existing validation acceptance criteria to reflect the approved boundaries and outcomes.
+- Move invalid product, invalid quantity, and missing/unsupported payment-status rejection to intake acceptance criteria.
+- Clarify preliminary stock validation and the `INSUFFICIENT_STOCK` validation-stage outcome.
+- State that validation does not reserve or deduct inventory.
+- Add coverage for stage-specific audit records, technical failure state preservation, ON_HOLD recovery, ADMIN/SYSTEM authorization, and exclusion of routing-only capacity outcomes from validation.
+- Keep unresolved address and product/quantity rules explicitly open.
+
+### 12. Tests
+Update the validation test requirements accordingly:
+- Test intake rejection separately from post-intake business validation.
+- Test `PAID` and `PENDING` behavior.
+- Test preliminary stock availability across warehouses.
+- Test that validation does not reserve or deduct inventory.
+- Test `INSUFFICIENT_STOCK` and validation-stage audit attribution.
+- Test that validation does not emit routing-only capacity outcomes.
+- Test technical failures preserve `CREATED` or `ON_HOLD` as appropriate.
+- Test ON_HOLD recovery authorization and direct transition to `CONFIRMED` after successful recovery.
+- Test UTC timestamps and required audit/logging fields.
+- Do not prescribe validation row-lock behavior while that decision remains open.
+
+### 13. Cross-spec references
+Add or correct references to the relevant specifications:
+- `specs/order_intake_spec.md`
+- `specs/order_lifecycle_spec.md`
+- `specs/warehouse_routing_spec.md`
+- `specs/inventory_spec.md`
+- `specs/pick_pack_ship_spec.md`
+- `specs/app_spec.md`
+
+Ensure the references describe the responsibility boundary accurately.
+
+### 14. Open decisions and traceability
+Review the existing open-decision section and preserve its existing item numbering wherever possible.
+Mark as resolved only those points fully settled by approved decisions, including:
+- Intake versus validation boundary.
+- Approved stock-stage responsibilities and reason-code classification.
+- ON_HOLD recovery state and ADMIN/SYSTEM initiation rules.
+- Technical failure state preservation.
+- No inventory reservation during preliminary validation.
+
+Keep unresolved items open, including:
+- Exact address field list and format rules.
+- Product-validity source.
+- Detailed quantity-validity rules not already settled.
+- Other unapproved validation reason codes.
+- Whether all failures are collected in one validation attempt.
+- Validation locking behavior.
+- Which checks must be rerun during recovery and recurrence rules.
+
+Add or update traceability references to the relevant approved decisions, especially D6, D7, D8, D10, D17, D23, D26, D27, D28, D31, D34, D35, and D36.
+
+### 15. Document metadata and related specifications
+Update the related-specification references and change history appropriately. Preserve the current draft status and existing document conventions.
+
+## Verification required
+
+After editing:
+
+1. Confirm that only `specs/validation_spec.md` was changed.
+2. Verify that intake-rejection conditions are no longer incorrectly represented as post-intake `ON_HOLD` validation outcomes.
+3. Verify that `INSUFFICIENT_STOCK` is the only approved stock-related validation reason code and that it identifies the validation stage.
+4. Verify that routing-only capacity outcomes are not emitted by validation.
+5. Verify that no inventory reservation or deduction is performed by validation.
+6. Verify that ON_HOLD recovery remains ON_HOLD during revalidation and transitions directly to `CONFIRMED` only after successful routing and atomic confirmation.
+7. Verify that technical failures preserve the last valid lifecycle state.
+8. Verify that unresolved decisions remain explicitly open and no unapproved behavior has been introduced.
+9. Verify acceptance criteria, tests, cross-references, and traceability for consistency.
+10. Report the sections changed, decisions applied, open decisions preserved, and verification results.
+
+Do not proceed to any other specification. Stop after reporting the results.

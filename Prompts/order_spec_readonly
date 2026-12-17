@@ -1,0 +1,134 @@
+Perform a comprehensive **READ-ONLY reconciliation audit** of `specs/order_tracking_spec.md` against the approved architecture decisions and related specifications.
+
+**Do not modify, create, delete, stage, or commit any files.**
+
+### 1. Files to inspect
+
+Read the complete contents of:
+
+- `specs/order_tracking_spec.md`
+- `docs/architecture-decisions.md`
+- `specs/app_spec.md`
+- `specs/order_intake_spec.md`
+- `specs/validation_spec.md`
+- `specs/warehouse_routing_spec.md`
+- `specs/order_lifecycle_spec.md`
+- `specs/inventory_spec.md`
+- `specs/cancellation_spec.md`
+- `specs/pick_pack_ship_spec.md`
+
+Also inspect `specs/admin_dashboard_spec.md` where relevant to shared tracking data or event-history requirements.
+
+Do not rely on earlier summaries instead of reading the current files.
+
+### 2. Architecture decisions to verify
+
+Check all relevant approved decisions D1–D36, with particular attention to:
+
+- D1: lifecycle states and valid transitions.
+- D5: SYSTEM as a separate non-human actor.
+- D11–D12: stubbed carrier events, shipping labels and shipment transitions.
+- D13 and D30: JWT authentication, customer ownership and warehouse authorization.
+- D17: standardized API error handling.
+- D23: UTC timestamps and ISO 8601 representation.
+- D24: cancellation eligibility.
+- D25: refund records and cancellation outcomes.
+- D31: append-only lifecycle history, audit records and transactional consistency.
+- D32: returns and `RETURN_INITIATED`.
+- D33: cursor pagination.
+- D34: structured logging and PII protection.
+- D35: ON_HOLD recovery.
+- D36: lifecycle service ownership of order-state transitions.
+
+Also check any other D1–D36 decision that affects order tracking.
+
+### 3. Audit the order tracking specification
+
+Assess the complete specification for:
+
+**A. Timeline accuracy**
+- Does the customer timeline represent every relevant lifecycle transition?
+- Are ON_HOLD, recovery, cancellation and return events handled correctly?
+- Are invalid transitions and technical failures distinguished from actual lifecycle events?
+- Are duplicate or retried events handled without duplicate timeline entries?
+
+**B. Source of truth and event history**
+- Is the append-only lifecycle history the authoritative source for the timeline?
+- Is current order status treated as a projection rather than an independent source of truth?
+- Are event creation and projection updates transactionally consistent?
+- Are event actor, event type, timestamp, correlation ID and business reference represented appropriately?
+
+**C. Warehouse assignment**
+- Does the timeline expose appropriate warehouse assignment information?
+- Does it distinguish successful assignment from failed routing attempts?
+- Does it avoid exposing internal or unauthorized information to customers?
+- Is assignment history handled consistently with the routing specification?
+
+**D. Carrier and shipment tracking**
+- Does it correctly reflect the stubbed carrier integration?
+- Are PACKED, SHIPPED, OUT_FOR_DELIVERY and DELIVERED represented consistently?
+- Does it preserve tracking ID immutability?
+- Are SYSTEM-generated events attributed correctly?
+- Are duplicate carrier events idempotent?
+
+**E. Authorization and privacy**
+- Can customers access only their own orders?
+- Are warehouse-worker and ADMIN access boundaries consistent with D13 and D30?
+- Is customer PII protected in responses and logs?
+- Are authorization checks enforced in the backend?
+
+**F. API and data contracts**
+- Are response fields and event representations consistent with the other specifications?
+- Are timestamps UTC and ISO 8601?
+- Is pagination consistent with D33?
+- Are errors and technical failures consistent with D17?
+- Are relevant performance and indexing requirements addressed?
+
+**G. D36 ownership**
+- Does the specification avoid giving the tracking service independent authority to change order state?
+- Does it make clear that tracking is a read/query capability over lifecycle history and related records?
+- Does it avoid conflicting with lifecycle-service ownership?
+
+**H. Acceptance criteria and tests**
+- Are acceptance criteria testable and traceable to AC-09?
+- Are positive, negative, authorization, pagination, concurrency, idempotency and privacy cases covered?
+- Are missing tests or contradictory expectations identified?
+
+### 4. Cross-specification consistency
+
+Identify:
+- Direct contradictions with approved decisions.
+- Contradictions with other specifications.
+- Stale references, obsolete terminology and incorrect decision references.
+- Open decisions that must remain open.
+- Missing requirements that need an explicit design decision rather than an assumption.
+
+Do not resolve open decisions yourself.
+
+### 5. Required report
+
+Provide:
+
+1. Executive summary and overall assessment.
+2. File version, status, line count and sections reviewed.
+3. Findings in a numbered table with:
+   - Finding ID
+   - Exact section/line reference
+   - Current wording or behavior
+   - Conflict or omission
+   - Relevant decision/specification reference
+   - Severity: Critical, High, Medium or Low
+   - Recommended correction
+4. Confirmed areas that are already correct and should not be changed.
+5. Open decisions that must remain unresolved.
+6. A proposed, numbered correction plan limited to `specs/order_tracking_spec.md`, unless you identify a necessary cross-specification correction. Clearly separate such cross-spec recommendations.
+7. Any questions that require my architectural approval.
+
+**Strict boundaries:**
+- This is an audit only.
+- Do not edit any file.
+- Do not create new architecture decisions.
+- Do not infer approval for unresolved matters.
+- Do not run Git staging, commit, push or merge operations.
+
+Finish by confirming that the working tree was not modified.

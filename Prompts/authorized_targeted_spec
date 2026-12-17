@@ -1,0 +1,23 @@
+Apply the following three targeted corrections to `specs/validation_spec.md` only.
+
+1. In §14, replace Open Decision 15 with the following text and mark it Resolved. Preserve item numbering.
+
+15. Recovery stock-check sequencing. Resolved by the approved interpretation of D26, D35 and Stage 2 clarification 2. During ON_HOLD recovery, revalidation performs the preliminary per-product stock check in Section 4.1. The single-warehouse feasibility requirement named in D26 is performed by the routing stage after successful revalidation, and before atomic confirmation (D8, D35). It is not an additional preliminary validation check. The wording of D26 is unchanged. This interpretation is recorded here and does not amend that decision.
+
+2. In §7.1, replace the paragraph discussing the relationship between D26's single-warehouse stock check and Section 4.1 with:
+
+The single-warehouse feasibility check named in D26 is performed by the routing stage after successful revalidation (D8, D35). It is not a preliminary validation check. See Section 14, item 15.
+
+3. In §7.1, replace step 2 with:
+
+2. Revalidation runs the applicable business and payment checks, and the preliminary stock check in Section 4.1. The scope of checks to rerun is open (Section 14, item 9).
+
+Strict constraints:
+- Modify only `specs/validation_spec.md`.
+- Do not change D26 or `docs/architecture-decisions.md`.
+- Do not change any other open-decision item.
+- Keep item 9 open.
+- Preserve the document's draft status.
+- Do not perform Git operations.
+
+After editing, verify the three changes, confirm item 9 remains open, confirm item 15 is resolved, and report the changed sections and Git status. Stop after reporting.

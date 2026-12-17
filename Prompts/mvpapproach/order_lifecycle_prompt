@@ -1,0 +1,84 @@
+We are working on the E-Commerce Order Fulfillment Platform in MVP mode.
+
+## Objective
+
+Resolve audit finding H2 concerning an incorrect transaction-boundary statement in `specs/order_lifecycle_spec.md`.
+
+The current lifecycle specification appears to state that warehouse routing, stock rechecking, inventory deduction, and the order-state transition all occur within the same PostgreSQL transaction.
+
+This conflicts with the approved architecture decisions D6 and D36.
+
+## Approved architectural rules
+
+1. **D6 — Routing and inventory**
+   - Preliminary stock evaluation is read-only.
+   - Warehouse routing selects one eligible warehouse.
+   - Routing does not reserve or deduct inventory.
+   - Confirmation performs the authoritative stock recheck under the required database locks.
+
+2. **D36 — Lifecycle ownership and atomicity**
+   - The lifecycle service is the sole owner of order-state transitions.
+   - Inventory operations must never independently modify order state.
+   - When a lifecycle transition changes inventory, the inventory operation and corresponding state transition must execute in the same PostgreSQL transaction.
+   - Both must roll back together if the transaction fails.
+   - Inventory changes and their corresponding audit/history records must remain transactionally consistent.
+
+## Required correction
+
+Inspect the exact wording in:
+- `specs/order_lifecycle_spec.md`, particularly the confirmation transaction description identified by audit finding H2.
+- `specs/warehouse_routing_spec.md`, particularly the routing transaction description.
+- `specs/inventory_spec.md`, particularly the confirmation inventory operation.
+- `docs/architecture-decisions.md`, specifically D6 and D36.
+
+Make the smallest necessary documentation-only correction.
+
+The intended confirmation workflow is:
+
+1. Routing independently evaluates warehouse eligibility and selects one warehouse using the approved routing rules.
+2. Routing does not deduct or reserve stock.
+3. The confirmation operation starts its PostgreSQL transaction.
+4. The inventory operation locks the relevant records using the approved D10 lock ordering.
+5. Available stock is rechecked under those locks.
+6. If stock is sufficient, inventory is deducted.
+7. The lifecycle service performs the `CONFIRMED` state transition.
+8. Corresponding inventory ledger and lifecycle/audit history records are persisted consistently.
+9. The transaction commits atomically.
+10. If the transaction fails, inventory changes, state changes, and associated transactional records roll back together.
+
+Do not include warehouse selection/routing in this confirmation transaction.
+
+Do not alter the approved decisions D6 or D36.
+
+## Restrictions
+
+- Documentation only. Do not modify application code, tests, migrations, configuration, or agent files.
+- Do not create D37 or any new architecture decision.
+- Do not modify unrelated open decisions or findings.
+- Do not change the approved routing algorithm or lock ordering.
+- Do not broaden the scope into other audit findings.
+- Preserve existing document structure, terminology, and versioning conventions.
+- Do not commit, push, merge, or stage any files.
+
+## Verification
+
+After the correction:
+
+1. Check the relevant sections in all four named files.
+2. Confirm routing is described as a separate, read-only operation.
+3. Confirm confirmation transaction atomicity still covers stock recheck, deduction, lifecycle transition, and corresponding records.
+4. Confirm no wording contradicts D6 or D36.
+5. Run `git diff --check`.
+6. Run `git status --short` and report all existing and new changes without assuming pre-existing changes belong to this task.
+
+## Final report
+
+Return:
+- Exact files modified.
+- Exact sections changed.
+- Before/after explanation of the H2 correction.
+- Confirmation that D6 and D36 remain unchanged.
+- Verification results.
+- Any remaining ambiguity or conflict.
+
+Do not make further changes if resolving H2 requires a new architectural decision. Stop and report the issue for human approval.

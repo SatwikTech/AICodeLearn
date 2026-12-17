@@ -1,0 +1,176 @@
+
+Apply the approved targeted specification-reconciliation corrections to exactly these five files:
+
+1. specs/app_spec.md
+2. specs/pick_pack_ship_spec.md
+3. specs/picking_spec.md
+4. specs/shipping_spec.md
+5. docs/architecture-decisions.md
+
+No other files may be modified.
+
+## 1. Approved authority arrangement
+
+Preserve the approved arrangement:
+
+- pick_pack_ship_spec.md is the authoritative operational specification for AC-06 and AC-07.
+- picking_spec.md and shipping_spec.md are retained as historical/reference documents, superseded and non-authoritative.
+- order_lifecycle_spec.md remains authoritative for lifecycle states, transitions, and D36 ownership.
+- D1–D36 remain unchanged. Do not create D37.
+- All specifications remain Draft.
+
+## 2. specs/app_spec.md
+
+Update only:
+- §6 AC-06 row.
+- §6 AC-07 row.
+- §18 AC-06 row.
+- §18 AC-07 row.
+
+Replace outdated wording such as "retained until supersession is reconciled" and "retained pending supersession".
+
+State that:
+- AC-06 operational requirements are governed by pick_pack_ship_spec.md Part I.
+- picking_spec.md is retained as superseded, non-authoritative historical/reference material.
+- AC-07 packing and shipping operational requirements are governed by pick_pack_ship_spec.md Parts II and III.
+- shipping_spec.md is retained as superseded, non-authoritative historical/reference material.
+- Lifecycle transition authority remains in order_lifecycle_spec.md.
+
+Do not rewrite unrelated rows or sections.
+
+## 3. specs/pick_pack_ship_spec.md
+
+Apply these targeted corrections:
+
+A. Stale D17 references
+- Correct the reference around line 308 that says app_spec.md §14.1 is "to be created".
+- app_spec.md §14.1 already exists and defines the common error-response structure.
+- Replace the obsolete reference with an accurate reference to app_spec.md §14.1 (D17).
+- Correct PACK-OD-14 wording that says the common API error-response contract is not defined in app_spec.md.
+- Clarify that the common response structure is defined in app_spec.md §14.1, while the error-code catalogue and HTTP status mapping remain open under app_spec.md §19 item 18.
+- Do not resolve PACK-OD-14 or app_spec.md §19 item 18.
+
+B. Historical source table
+- In §3, clarify that references to picking_spec.md and shipping_spec.md are historical provenance only.
+- Relabel the relevant column "Historical source (superseded)" or use an equally clear note.
+- Preserve traceability and all original source identifiers.
+
+C. D4 picking outcome / PICK-OD-10
+D4 Option A is already approved. Align the combined operational picking specification with it.
+
+The approved D4 outcomes are:
+
+1. Missing items or insufficient quantities:
+   - Raise PartialPickException.
+   - Order remains CONFIRMED.
+
+2. Excess quantities, unexpected products, zero or negative quantities, or empty submissions:
+   - Treat as validation errors.
+   - Order remains CONFIRMED.
+
+3. Exact quantity match:
+   - Picking succeeds.
+   - Lifecycle service performs the valid CONFIRMED → PICKED transition.
+
+4. All unsuccessful picking attempts leave the order CONFIRMED.
+5. The lifecycle service remains the sole owner of state transitions under D36.
+
+Review the actual wording of §9, §11, PICK-OD-10, and the relevant acceptance criteria/tests. Apply the smallest changes needed to align them with D4. Resolve PICK-OD-10 in the combined specification only to the extent that D4 actually settles it.
+
+Do not invent error codes, HTTP mappings, retry behavior, or new acceptance criteria unrelated to D4.
+
+D. Keep PACK-OD-08 open.
+It is a separate packing decision. Do not resolve it or imply that D4 settles it.
+
+## 4. specs/picking_spec.md
+
+- Change only the status wording near line 6 to remove ambiguity.
+- Keep the document Draft, but make its status explicitly identify it as superseded and non-authoritative.
+- Preserve the superseded notice and all original body content.
+- Do not delete or rewrite the document.
+
+## 5. specs/shipping_spec.md
+
+- Change only the status wording near line 7 to remove ambiguity.
+- Keep the document Draft, but make its status explicitly identify it as superseded and non-authoritative.
+- Preserve the existing version and change-history conventions.
+- Preserve the superseded notice and original requirement text.
+- Do not delete or rewrite the document.
+
+## 6. docs/architecture-decisions.md
+
+Apply narrowly scoped corrections:
+
+A. Section 6 stale references
+- Item 3: replace obsolete picking_spec.md references with the appropriate pick_pack_ship_spec.md PICK-OD reference.
+- Item 8: remove obsolete shipping_spec.md section references while retaining the actual unresolved shipping decision identifiers.
+- Item 9: replace shipping_spec.md §§15 references with the appropriate combined-specification shipping open-decision identifiers.
+- Item 11: remove the obsolete shipping_spec.md section reference while retaining the unresolved decision identifier.
+
+Do not change the substance or status of unrelated open decisions.
+
+B. Section 7 item 4
+- Replace the obsolete picking_spec.md citation with pick_pack_ship_spec.md BR-PICK-006 and the relevant combined-specification sections.
+- Preserve any genuinely unresolved issue, especially the relationship between the picking rule and §11.
+- Do not mark the issue resolved unless the text supports that status.
+
+C. Section 7 item 10
+- Re-scope it to the actual remaining stale references:
+  - app_spec.md §6 AC-06/AC-07 rows.
+  - app_spec.md §18 AC-06/AC-07 rows.
+  - pick_pack_ship_spec.md line/section containing the stale app_spec.md §14.1 "to be created" reference, if still present after correction.
+- Reflect that order_lifecycle_spec.md and pick_pack_ship_spec.md §52 have already been corrected.
+- Keep the item open only for genuinely incomplete work. If all its stated work is completed by this task, mark it resolved with a concise evidence-based note.
+
+D. Section 7 item 17
+- Align its status and explanation with D4 Option A and the corrected PICK-OD-10 text.
+- Do not create or modify an architecture decision.
+- Do not treat PACK-OD-08 as resolved.
+- If D4 fully resolves the picking outcome, mark the item resolved and identify the exact D4 and combined-specification sections supporting that status.
+
+E. Section 7 item 18
+- Replace obsolete shipping_spec.md citations with the equivalent pick_pack_ship_spec.md Part III references.
+- Preserve unresolved shipping questions.
+
+F. Section 7 item 19
+- Narrow its scope to actual remaining cross-reference updates.
+- Do not claim order_tracking_spec.md, admin_dashboard_spec.md, or cancellation_spec.md cite the superseded standalone files unless direct inspection establishes that they do.
+- Preserve its unresolved status if legitimate outstanding work remains.
+
+G. Version and change history
+- Preserve the register's version convention.
+- Keep header and change-history versions consistent.
+- Do not change D1–D36 decision text.
+
+## Strict safeguards
+
+- Modify only the five named files.
+- Do not modify order_lifecycle_spec.md or any other file.
+- Do not create D37.
+- Do not change approved architecture decisions.
+- Do not resolve PACK-OD-08, PACK-OD-14, SHIP-OD-07, SHIP-OD-08, SHIP-OD-10, or unrelated open decisions.
+- Do not change lifecycle transition ownership or D36.
+- Do not invent error codes, API status mappings, or business rules.
+- Do not delete or archive superseded specifications.
+- Keep specifications in Draft status.
+- Do not create production code, tests, migrations, or configuration.
+- Do not stage, commit, push, merge, checkout, reset, or otherwise modify Git state.
+
+## Verification and report
+
+After editing:
+
+1. Read every changed section in all five files.
+2. Verify the AC-06 and AC-07 references in app_spec.md.
+3. Verify that both standalone documents remain Draft and explicitly superseded/non-authoritative.
+4. Verify that D4 Option A is reflected consistently in pick_pack_ship_spec.md.
+5. Verify that PICK-OD-10 is resolved only to the extent D4 supports it.
+6. Verify PACK-OD-08 remains open.
+7. Verify that PACK-OD-14 and the common error-code catalogue remain open.
+8. Verify Section 6 and Section 7 register references and statuses.
+9. Verify D1–D36 were not changed and no D37 was created.
+10. Search the five files for contradictory statements about authority and picking outcomes.
+11. Run git status --short for reporting only.
+12. Report the exact changed sections, version updates, remaining open issues, and any inability to verify preservation of untracked-file content.
+
+If D4 and the combined specification contain a conflict that cannot be corrected without changing an approved decision, stop and report it. Do not reinterpret D4 or invent a new decision.

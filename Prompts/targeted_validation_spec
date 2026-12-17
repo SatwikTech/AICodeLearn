@@ -1,0 +1,23 @@
+Perform a targeted, read-only review of `specs/validation_spec.md`. Do not modify any file or perform Git operations.
+
+Focus on Open Decision 15, which identifies a possible conflict between D26 and the approved three-stage stock process.
+
+Use the following approved interpretation:
+
+1. Preliminary validation checks each requested product independently for sufficient stock in at least one warehouse.
+2. Routing checks whether one eligible warehouse can fulfil the entire order.
+3. Confirmation performs the final locked stock recheck and atomic deduction.
+4. During ON_HOLD recovery, the order remains ON_HOLD while revalidation and routing occur.
+5. Successful routing is followed by confirmation, which transitions the order directly from ON_HOLD to CONFIRMED after successful atomic inventory deduction.
+
+D26's requirement for single-warehouse feasibility during recovery must be interpreted as the routing stage, not as an additional preliminary validation check.
+
+Please:
+
+- Read the exact wording of D26, D35, the relevant approved stock-stage clarifications, and the corresponding sections of `validation_spec.md`.
+- Determine whether the specification already expresses this interpretation consistently.
+- Identify the exact wording in Open Decision 15 that may be misleading.
+- Recommend precise replacement wording for that open decision, or explain why it should be marked resolved.
+- Check whether any other section accidentally assigns single-warehouse routing responsibility to preliminary validation.
+
+Do not edit the file. Report your findings and proposed wording only.

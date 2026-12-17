@@ -1,0 +1,71 @@
+
+Apply the approved specification-authority and supersession arrangement to exactly these five files:
+
+1. specs/pick_pack_ship_spec.md
+2. specs/picking_spec.md
+3. specs/shipping_spec.md
+4. specs/order_lifecycle_spec.md
+5. docs/architecture-decisions.md
+
+## Approved authority arrangement
+
+A. specs/pick_pack_ship_spec.md
+- This is the authoritative operational specification for AC-06 (picking) and AC-07 (packing and shipping).
+- It supersedes the standalone picking_spec.md and shipping_spec.md as the normative operational source.
+
+B. specs/order_lifecycle_spec.md
+- This remains the authoritative source for order lifecycle states, valid transitions, transition ownership, and lifecycle transaction requirements.
+- It must cross-reference pick_pack_ship_spec.md for operational picking, packing, and shipping requirements.
+- It must not delegate lifecycle transition authority to the combined operational specification.
+- D36 remains in force: the lifecycle service is the sole owner of order-state transitions.
+
+C. specs/picking_spec.md and specs/shipping_spec.md
+- Retain both files; do not delete or archive them elsewhere.
+- Add a prominent notice near the beginning of each document identifying it as superseded and non-authoritative.
+- Point readers to specs/pick_pack_ship_spec.md as the current authoritative operational specification for the relevant requirements.
+- Preserve the original content for historical/reference purposes.
+- Make clear that if any content conflicts with the combined specification, the combined specification governs operational requirements.
+
+D. docs/architecture-decisions.md
+- Update the existing reconciliation register entries that track AC-06/AC-07 specification consolidation and supersession.
+- Record the approved authority arrangement accurately.
+- Update statuses and cross-references only where directly justified by this approval.
+- Do not create D37 or modify the approved D1–D36 decisions.
+- Do not mark specifications formally approved.
+
+## Cross-reference requirements
+
+Inspect the relevant sections and update references within the five authorized files so that:
+- AC-06 operational requirements point to pick_pack_ship_spec.md.
+- AC-07 operational requirements point to pick_pack_ship_spec.md.
+- Lifecycle state-transition requirements continue to point to order_lifecycle_spec.md.
+- Superseded standalone documents are not presented as current normative specifications.
+
+Do not perform broad reference cleanup in other files. If an important stale reference exists outside the five authorized files, report its file and section without editing it.
+
+## Strict safeguards
+
+- Modify only the five named files.
+- Preserve all approved decisions D1–D36.
+- Do not create D37.
+- Do not change functional behavior, acceptance criteria, or unresolved decisions except where necessary to express the approved document-authority arrangement.
+- Do not invent requirements or resolve unrelated open decisions.
+- Preserve document structure and version/change-history conventions.
+- Keep all specifications in Draft status.
+- Do not create or modify production code, tests, migrations, or configuration.
+- Do not stage, commit, push, merge, checkout, reset, or otherwise change Git state.
+
+## Verification and report
+
+After editing:
+1. Read the authority notices and relevant cross-reference sections in all five files.
+2. Verify that pick_pack_ship_spec.md is clearly authoritative for AC-06 and AC-07 operational requirements.
+3. Verify that picking_spec.md and shipping_spec.md are visibly marked superseded and non-authoritative, and remain present.
+4. Verify that order_lifecycle_spec.md remains authoritative for lifecycle transitions and D36 ownership.
+5. Verify that docs/architecture-decisions.md records the arrangement without creating D37 or changing approved decision content.
+6. Search the five files for contradictory statements about specification authority.
+7. Identify important stale references in files outside the authorized scope, but do not edit them.
+8. Run git status --short for reporting only.
+9. Report exact files and sections changed, version updates, unresolved issues, and any limitations in verifying changes to untracked files.
+
+If the existing register structure makes it unclear which entries should be updated, stop and report the ambiguity rather than inventing a new decision or register item.

@@ -1,0 +1,181 @@
+You are authorized to implement the approved specification reconciliation plan for exactly these three files:
+
+1. `specs/inventory_spec.md`
+2. `specs/cancellation_spec.md`
+3. `specs/app_spec.md`
+
+The user has explicitly approved the revised 15-item correction plan, including the A-01 correction below.
+
+### Phase 1 — Verify source decisions before editing
+
+Read the relevant entries in `docs/architecture-decisions.md` directly, especially D1, D5, D6, D7, D8, D9, D10, D14, D17, D23, D24, D27, D30, D31, D35 and D36.
+
+Also read the relevant sections of:
+- `specs/order_lifecycle_spec.md`
+- `specs/validation_spec.md`
+- `specs/warehouse_routing_spec.md`
+- `specs/pick_pack_ship_spec.md`
+- `specs/cancellation_spec.md`
+- `specs/inventory_spec.md`
+- `specs/app_spec.md`
+
+Do not rely only on summaries or earlier review notes. If any cited source contradicts the proposed correction plan, stop and report the discrepancy rather than inventing a resolution.
+
+### Phase 2 — Revise inventory_spec.md
+
+Apply these corrections:
+
+1. D36 lifecycle ownership:
+   - Inventory services perform inventory deduction/restoration only.
+   - The lifecycle service exclusively owns order-state transitions.
+   - Inventory operation, corresponding lifecycle transition and required ledger/audit/projection updates execute in the same PostgreSQL transaction where applicable.
+   - Any failure rolls back the coupled operations.
+   - Inventory services must never independently update order state.
+
+2. Insufficient stock:
+   - At confirmation, insufficient stock produces ON_HOLD with `INSUFFICIENT_STOCK`.
+   - No partial deduction is permitted.
+   - Record the failed confirmation attempt and identify the confirmation stage.
+   - The lifecycle service owns the state transition.
+
+3. ON_HOLD recovery:
+   - Support recovery from ON_HOLD after successful revalidation and routing.
+   - Recheck stock under locks and atomically deduct.
+   - Transition directly from ON_HOLD to CONFIRMED.
+   - Never return the order to CREATED.
+   - If business validation fails, remain ON_HOLD with updated reasons and appended history.
+
+4. D10 locking:
+   - Require PostgreSQL `SELECT ... FOR UPDATE` on relevant inventory rows.
+   - Recheck all required quantities while locks are held.
+   - Deduct all items or none.
+   - Lock rows in ascending `warehouse_id`, then ascending `product_id`.
+   - Remove alternative inventory-locking approaches from the decided requirements.
+   - Keep order-state row-locking behaviour open if it remains unresolved.
+
+5. D9 logical restoration:
+   - For cancellation before PACKED, restore logically deducted quantities to the original assigned warehouse, including PICKED orders.
+   - Physical inspection/put-back procedures are separate and remain open.
+   - Do not make logical restoration conditional on a physical return procedure.
+
+6. Business versus technical failures:
+   - Business insufficient-stock failures follow D7/D27.
+   - Technical/database/persistence failures follow D17 and preserve the last valid order state.
+   - Technical failures must not be converted into ON_HOLD business outcomes.
+   - They must be recorded and safely retryable.
+
+7. D31/D23/D34 audit fields:
+   - Include actor, event type, UTC timestamp, correlation ID and business reference.
+   - Include relevant order, warehouse, product, operation, outcome and quantity details.
+   - Use UTC-aware timestamps and PostgreSQL TIMESTAMPTZ.
+   - Automated operations must be attributed to SYSTEM where applicable.
+   - Never log customer PII, credentials, tokens or secrets.
+
+8. Projection consistency:
+   - Inventory transaction history is append-only.
+   - The mutable balance projection must be updated in the same PostgreSQL transaction as its corresponding ledger record.
+   - Do not use wording that makes this consistency optional.
+
+9. Idempotency:
+   - Require duplicate-deduction and duplicate-restoration prevention.
+   - Keep restoration idempotency key design, scope and retention open where not decided.
+   - Keep confirmation idempotency-key design open; do not invent it.
+
+10. Database constraints and migrations:
+   - Require non-negative inventory balance constraints.
+   - Require appropriate foreign keys to warehouses and products.
+   - Require an order foreign key where an inventory transaction is associated with an order, but do not make it mandatory for every transaction if legitimate non-order transactions may exist.
+   - Protect append-only history against UPDATE and DELETE using appropriate database permissions or triggers.
+   - Use append-only Alembic migrations.
+
+11. Warehouse scoping:
+   - Apply D30: backend verifies the worker's assigned warehouse on every warehouse-specific operation.
+   - Keep manual adjustment authorisation unresolved.
+
+12. No prior deduction:
+   - When cancellation occurs without a previous inventory deduction (for example CREATED or ON_HOLD), record cancellation and perform no restoration.
+   - If a deduction should exist but its expected ledger record is missing or inconsistent, treat it as an integrity/technical failure.
+   - Do not silently proceed with restoration.
+   - Do not retain a generic reject-or-flag business decision that contradicts this rule.
+
+13. Cancellation eligibility:
+   - Cite D24 for the allowed cancellation states.
+
+14. Decision traceability:
+   - Cite relevant D-numbers throughout the specification.
+   - Preserve genuinely unresolved decisions.
+   - Do not invent new architecture decisions.
+
+15. Acceptance criteria and tests:
+   Add explicit criteria and tests for:
+   - D10 lock ordering and atomic all-or-nothing deduction.
+   - D36 coupled rollback and lifecycle ownership.
+   - D35 ON_HOLD recovery.
+   - D7 confirmation failure audit and ON_HOLD outcome.
+   - D9 cancellation without prior deduction.
+   - D31 append-only history and projection consistency.
+   - NFR-08 inventory non-negativity and architecture invariants.
+   - D30 warehouse scoping.
+   - Idempotent deduction and restoration.
+
+### Phase 3 — Align cancellation_spec.md
+
+Apply only the approved cross-specification corrections:
+
+1. Align picked-item logical restoration with D9.
+2. State that logical restoration to the original warehouse does not depend on physical inspection or put-back.
+3. Keep the physical return-to-stock procedure open.
+4. Narrow open decision 7:
+   - Transactional inventory restoration and lifecycle coupling are governed by D10 and D36.
+   - Any separate non-transactional refund failure or post-commit recovery workflow remains open under D25.
+5. Ensure the no-prior-deduction rule matches inventory_spec.md and OL-30.
+6. Do not alter other cancellation rules or resolve unrelated open decisions.
+
+### Phase 4 — Correct app_spec.md
+
+1. Find Section 19, item 6, which incorrectly lists inventory lock ordering as unresolved.
+2. Update it to reflect the approved D10 lock order: ascending warehouse_id, then ascending product_id.
+3. Mark that lock-ordering question resolved.
+4. Keep unrelated open decisions unchanged.
+
+### Strict boundaries
+
+- Modify only the three authorized files.
+- Do not edit `docs/architecture-decisions.md`.
+- Do not edit any other specification.
+- Do not create D37 or any new architecture decision.
+- Do not invent business rules or resolve unrelated open decisions.
+- Preserve existing valid content, section numbering where practical, and change-history integrity.
+- Keep all three documents in Draft / Pending Human Review and Approval status.
+- Do not stage, commit, push, merge or change Git state.
+
+### Phase 5 — Complete verification
+
+After editing, reread all three complete files, not just changed sections.
+
+Cross-check them against the directly read decision register and related specifications.
+
+Verify:
+- All 15 approved corrections are implemented.
+- A-01 correctly distinguishes no prior deduction from a missing expected ledger record.
+- D36 ownership and atomic transaction requirements are explicit.
+- D10 locking and ordering are exact.
+- D35 recovery is correctly represented.
+- D9 logical restoration is not blocked by physical handling.
+- D31/D23/D34 audit and timestamp fields are complete.
+- Idempotency requirements are explicit while mechanisms remain open.
+- No open decision has been accidentally resolved.
+- Cross-specification wording is consistent.
+- Only the three authorized files changed.
+- All three documents remain drafts.
+
+Report:
+1. Each file changed and its version/change-history update.
+2. Exact sections changed.
+3. Acceptance criteria and tests added or revised.
+4. Remaining open decisions.
+5. Any source discrepancy or unresolved concern.
+6. Full read-only verification results.
+7. `git status --short`.
+
+Stop after reporting. Do not perform any Git state-changing operation.

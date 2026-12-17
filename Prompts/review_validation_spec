@@ -1,0 +1,36 @@
+Perform a comprehensive read-only reconciliation assessment of `specs/validation_spec.md`.
+
+Use these authoritative sources:
+- `docs/architecture-decisions.md` (D1–D36)
+- `specs/order_lifecycle_spec.md` (latest revised draft)
+- `specs/app_spec.md`
+- `specs/order_intake_spec.md`
+
+Check:
+1. Intake rejection versus business validation boundaries under D28.
+2. PAID/PENDING payment handling.
+3. Three-stage stock handling: preliminary validation, single-warehouse routing and locked confirmation.
+4. INSUFFICIENT_STOCK and NO_WAREHOUSE_CAPACITY classification and stage-specific audit.
+5. ON_HOLD recovery under D26 and D35.
+6. ADMIN revalidation reason and SYSTEM trigger reason.
+7. Technical failures preserving CREATED or ON_HOLD and remaining retryable.
+8. Routing read-only behavior and absence of inventory row locks.
+9. D10 and D36 transaction and concurrency requirements.
+10. D23 timestamps, D31 audit history and D34 logging.
+11. Acceptance criteria, tests, cross-references and unresolved decisions.
+
+For every finding, classify it as:
+- Conflict with an approved decision.
+- Missing requirement.
+- Obsolete wording.
+- Correctly unresolved.
+
+Provide a section-by-section correction plan. Do not invent reason codes, business rules or permissions.
+
+STRICTLY READ ONLY:
+- Do not modify any file.
+- Do not create or delete files.
+- Do not run formatting or auto-fix commands.
+- Do not commit, push or merge.
+
+Report the exact files inspected and confirm no working-tree changes.

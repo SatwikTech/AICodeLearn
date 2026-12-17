@@ -1,0 +1,22 @@
+Perform a final READ-ONLY verification of `specs/warehouse_routing_spec.md`.
+
+Do not edit any file. Do not run Git operations that change repository state.
+
+Verify the following:
+
+1. Read the complete current `specs/warehouse_routing_spec.md`, including all sections, acceptance criteria, open decisions and change history.
+2. Confirm that a failed routing attempt does not create a successful warehouse assignment, change an existing assigned warehouse, confirm an order or mutate inventory.
+3. Confirm that failed routing attempts are still recorded in the appropriate audit/routing-attempt history, with the applicable D31/D23/D34 fields.
+4. Confirm that a failed reassignment attempt cannot silently erase or overwrite a previous successful assignment.
+5. Inspect §7.1, §8.2 and §10 carefully. Confirm the distinction between:
+   - routing itself cannot independently modify order state;
+   - whether successful assignment triggers a lifecycle transition remains unresolved;
+   - any lifecycle transition must be performed by the lifecycle service.
+   Do not interpret D36 as deciding whether assignment itself triggers a transition.
+6. Verify that the open-decision change-history references to items 6, 8, 9, 11, 13 and 14 refer to the routing specification's own open-decision numbering and are correctly marked resolved or partly resolved.
+7. Recheck the complete file against D1–D36, especially D6, D8, D10, D20, D21, D23, D27, D31, D34, D35 and D36.
+8. Confirm that operational-status classification, configurable routing inputs, capacity reset/release, capacity concurrency, routing trigger, reassignment, authorization and retention remain open wherever not decided.
+9. Confirm no retired reason codes are used as active business outcomes.
+10. Confirm the file remains a draft.
+
+Report exact section numbers and relevant wording for any concern. Do not make corrections. Do not modify any file.

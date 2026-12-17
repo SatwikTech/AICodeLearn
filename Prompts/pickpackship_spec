@@ -1,0 +1,32 @@
+Perform a strictly read-only verification of the latest specification reconciliation. Do not modify, create, stage, commit, push, or merge any file.
+
+### Scope
+
+1. Read the complete `specs/pick_pack_ship_spec.md` Part I, including §9, BR-PICK-006, §11–§13, all picking acceptance criteria, and all PICK-OD entries.
+2. Read `docs/architecture-decisions.md` Sections 4, 6, 7 and 8.
+3. Check the relevant D4 text and verify that its approved Option A outcomes are consistently reflected in the combined specification.
+4. Check all remaining references to `picking_spec.md` and `shipping_spec.md` across the repository. Distinguish legitimate historical provenance and supersession notices from stale operational references.
+5. Verify that the app specification identifies the combined specification as the operational authority for AC-06 and AC-07, while `order_lifecycle_spec.md` retains lifecycle transition authority.
+6. Verify that `PICK-OD-10` is resolved only to the extent D4 settles it, while `PACK-OD-08`, `PACK-OD-14`, and unrelated open decisions remain open.
+7. Verify that D1–D36 decision text is unchanged and no D37 was created.
+
+### Specific checks
+
+- Confirm that insufficient quantities or missing picked items produce `PartialPickException`.
+- Confirm that excess quantities, unexpected products, zero/negative quantities, and empty submissions produce validation errors.
+- Confirm that every unsuccessful picking attempt leaves the order `CONFIRMED`.
+- Confirm that successful exact-quantity picking transitions through the lifecycle service from `CONFIRMED` to `PICKED`.
+- Confirm that the combined specification does not independently claim authority over lifecycle transitions.
+- Confirm that no unresolved decision was inadvertently marked resolved merely because D4 settled a related issue.
+- Inspect Section 6 items 3, 8, 9 and 11. Report whether they contain any references to the superseded standalone specifications. Do not change them if they concern unrelated matters.
+
+### Output
+
+Provide:
+1. Executive summary.
+2. A table of checks with PASS, FAIL or NOT VERIFIED.
+3. Any remaining inconsistencies, with exact file, section and line references.
+4. Confirmation of whether the Section 6 items mentioned above required any changes.
+5. Confirmation that no files were modified and Git status is unchanged.
+
+Do not make corrections. Stop after reporting findings.

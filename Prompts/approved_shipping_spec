@@ -1,0 +1,82 @@
+# Task: Align Shipping Specification with Approved Carrier Handover Decision
+
+Modify only `specs/shipping_spec.md`.
+
+## 1. Mandatory safeguards
+
+- Do not modify any other file.
+- Do not create D37 or modify the architecture decision register.
+- Preserve approved decisions D1–D36.
+- Preserve unrelated specification content.
+- Keep the specification Draft Pending Human Review and Approval.
+- Do not implement production code, tests or migrations.
+- Do not perform Git commits, pushes, merges or branch operations.
+
+## 2. Read before editing
+
+Read the complete current `specs/shipping_spec.md`.
+
+Inspect the relevant approved decisions:
+- D5: SYSTEM actor.
+- D11: Stubbed carrier acceptance and lifecycle events.
+- D12: Label generation and shipping workflow.
+- D31: Append-only event history.
+- D36: Lifecycle service owns state transitions.
+
+Also inspect the relevant reconciled sections of:
+- `specs/pick_pack_ship_spec.md`
+- `specs/order_lifecycle_spec.md`
+
+Do not modify those reference files.
+
+## 3. Apply the approved clarification
+
+The shipping specification must explicitly state:
+
+1. After an order reaches `PACKED`, SYSTEM generates the shipping label.
+2. Label generation alone does not cause the order to enter `SHIPPED`.
+3. Stubbed carrier acceptance is recorded as the handover event.
+4. Successful carrier acceptance triggers `PACKED → SHIPPED`.
+5. Acceptance records the timestamp, tracking ID, source and SYSTEM actor.
+6. Duplicate carrier acceptance events are idempotent.
+7. Lifecycle transitions are coordinated through the lifecycle service under D36.
+8. No live carrier integration is introduced.
+
+## 4. Preserve unresolved scope
+
+- Physical handover procedures remain outside the stubbed integration scope and unresolved.
+- Do not invent additional carrier event types or implementation details.
+- Preserve unresolved tracking ID uniqueness and stub-contract decisions.
+- Do not introduce new business rules beyond the approved interpretation.
+
+## 5. Open-decision reconciliation
+
+Locate the outdated question around line 327 concerning whether `PACKED → SHIPPED` requires separate handover confirmation.
+
+Update it to reflect the approved stubbed carrier acceptance interpretation.
+
+Close only the part resolved by the approved decision. Retain physical handover details as open.
+
+Update any affected cross-references and the document's version/change history using its existing conventions.
+
+## 6. Verification
+
+After editing, verify:
+
+- Only `specs/shipping_spec.md` changed during this task.
+- The outdated handover question no longer contradicts D11/D12.
+- Label generation and carrier acceptance remain distinct.
+- SYSTEM and lifecycle-service responsibilities are consistent.
+- Physical handover details remain open.
+- No new architecture decision was created.
+- The document remains Draft Pending Human Review and Approval.
+- All decision references and section references are accurate.
+
+Return:
+1. Sections changed.
+2. Exact changes made.
+3. Open decisions preserved.
+4. Verification results.
+5. Final `git status --short`.
+
+Do not commit or push.

@@ -1,0 +1,12 @@
+Perform a strictly read-only verification of `specs/pick_pack_ship_spec.md` §5, particularly the CONFIRMED → PICKED transition.
+
+Verify:
+
+1. Whether the specification explicitly states that the lifecycle service owns the CONFIRMED → PICKED state transition, consistent with D36.
+2. Whether the picking operation merely reports successful picking and delegates the state transition to the lifecycle service.
+3. Whether the wording is consistent with `order_lifecycle_spec.md` and the D36 ownership rule.
+4. Whether any wording accidentally gives the picking operation or inventory service independent authority to change order state.
+
+Do not modify any files.
+
+Report the exact section and line references, quote only the minimum wording necessary, and classify the result as PASS, FAIL or NOT VERIFIED.

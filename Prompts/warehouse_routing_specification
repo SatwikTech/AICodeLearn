@@ -1,0 +1,134 @@
+You are authorized to apply the approved warehouse-routing specification reconciliation to `specs/warehouse_routing_spec.md` only.
+
+Use your previous read-only assessment (R-01 through R-84) and the 22-section correction plan.
+
+## Strict constraints
+
+1. Modify only `specs/warehouse_routing_spec.md`.
+2. Do not modify, create, rename, delete or reformat any other file.
+3. Do not perform Git operations.
+4. Preserve the current draft status.
+5. Do not invent or approve unresolved architecture decisions.
+6. Preserve existing open-decision numbering wherever possible.
+7. Use `docs/architecture-decisions.md` D1–D36 and the reconciled validation and lifecycle specifications as authoritative references.
+
+## Additional mandatory clarifications
+
+### A. Operational-status classification
+
+Apply R-10 carefully.
+
+D27 requires business exclusions to be distinguished from technical availability failures. However, the complete mapping of warehouse operational statuses to business exclusions or technical failures remains unresolved.
+
+Do not invent this mapping.
+
+State the approved classification principle and preserve the status list and detailed mapping as open.
+
+### B. Warehouse assignment and lifecycle transitions
+
+Apply R-29 and R-45 carefully.
+
+D36 establishes lifecycle-service ownership of all order-state transitions.
+
+It does not decide whether warehouse assignment itself triggers a lifecycle transition.
+
+Do not decide this implicitly. Keep the question open for architectural approval.
+
+State that routing cannot independently modify order state and that any lifecycle transition must be coordinated through the lifecycle service.
+
+### C. Configurable routing inputs
+
+Apply R-01 and R-21 carefully.
+
+D20 fixes the routing ranking order:
+
+1. Proximity first.
+2. Greatest remaining daily capacity second.
+3. Lowest stable warehouse ID third.
+
+The priority order and weighting are not configurable.
+
+Do not invent a definitive list of configurable inputs. Keep configuration storage, input-management details and authorization open where not already decided.
+
+## Approved rules to apply
+
+- Initial routing is permitted from CREATED.
+- ON_HOLD routing is permitted only after successful recovery revalidation under D35.
+- During recovery, the order remains ON_HOLD through routing and confirmation until successful confirmation transitions it directly to CONFIRMED.
+- Routing requires one warehouse capable of fulfilling the complete order. Split-warehouse fulfilment is prohibited.
+- Routing business failure due to insufficient single-warehouse stock results in ON_HOLD with INSUFFICIENT_STOCK.
+- If stock is available but all otherwise eligible warehouses have exhausted daily capacity, the result is ON_HOLD with NO_WAREHOUSE_CAPACITY.
+- NO_ELIGIBLE_WAREHOUSE and WAREHOUSE_UNAVAILABLE are not separate business reason codes.
+- Technical routing failures remain technical failures and do not produce ON_HOLD.
+- Routing is read-only with respect to inventory: no reservation, deduction, restoration or inventory row locks.
+- Confirmation owns the final locked stock recheck and deduction.
+- Capacity is measured in orders per day. Remaining capacity is the configured daily maximum minus orders already assigned that day.
+- Routing priority and tie-breaking follow D20 exactly.
+- Automated routing is attributed to SYSTEM.
+- Assignment history follows D31 and timestamps follow D23.
+- Logging follows D34.
+- Lifecycle-service ownership follows D36.
+
+## Apply the full correction plan
+
+Address the findings R-01 through R-84 and the 22 sections in your proposed correction plan.
+
+Update:
+- Header and related-specification references.
+- Purpose and scope.
+- Preconditions and routing eligibility.
+- Warehouse information and operational status.
+- Inventory availability and proximity.
+- Daily capacity.
+- Configurable routing rules and candidate evaluation.
+- Tie-breaking.
+- Warehouse assignment and assignment audit.
+- Routing failure outcomes and outcome-code classification.
+- Retry and reassignment behavior.
+- Lifecycle integration.
+- Inventory and capacity consistency.
+- Data integrity and auditability.
+- Security and logging.
+- Error handling.
+- Acceptance criteria.
+- Testing.
+- Open decisions and traceability.
+- Approval and change control.
+
+## Open decisions
+
+Keep unresolved:
+- Routing trigger.
+- Whether assignment itself causes a lifecycle transition.
+- Behavior when routing succeeds but a subsequent lifecycle operation fails.
+- Distance method, location data and missing-coordinate handling.
+- Configuration storage and authorization.
+- Daily capacity reset boundary and cancellation effects.
+- Capacity release and concurrent capacity-count strategy.
+- Detailed operational-status classification.
+- Reassignment after successful assignment.
+- Retry triggers and retryable failure types.
+- Manual-routing authorization.
+- History retention and access policy.
+
+Mark decisions resolved only where the approved architecture decisions fully settle the question. Where a decision is partly resolved, retain the unresolved portion.
+
+## Verification
+
+After editing:
+
+1. Confirm only `specs/warehouse_routing_spec.md` changed.
+2. Verify all approved routing outcomes and reason codes.
+3. Verify D20 ranking order.
+4. Verify D21 capacity calculation.
+5. Verify D35 recovery routing behavior.
+6. Verify routing does not reserve, deduct, restore or lock inventory.
+7. Verify D36 lifecycle-service ownership.
+8. Verify business and technical failures remain distinct.
+9. Verify acceptance criteria and tests cover the approved rules.
+10. Verify all unresolved decisions remain explicitly open.
+11. Verify the document remains Draft -- Pending Human Review and Approval.
+
+Report changed sections, resolved and unresolved decisions, verification results and Git status.
+
+Stop after reporting. Do not proceed to another specification.

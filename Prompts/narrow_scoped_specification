@@ -1,0 +1,24 @@
+Make one narrowly scoped specification correction.
+
+**Authorized file:** `specs/app_spec.md` only.
+
+### Change
+In Section 4.1, add the following explicit D36 architectural rule in the appropriate application-service/lifecycle-service discussion:
+
+"The lifecycle service is the sole owner of order-state transitions. Inventory operations must never independently modify order state; the lifecycle service coordinates inventory changes and corresponding state transitions within the same PostgreSQL transaction."
+
+### Requirements
+1. Read the surrounding Section 4.1 content first and insert the sentence where it fits naturally.
+2. Preserve all existing content and wording unrelated to this correction.
+3. Do not change the architecture decision register or any other specification.
+4. Do not create a new architecture decision.
+5. Keep the application specification status as Draft — Pending Human Review and Approval.
+
+### Verification
+- Re-read Section 4.1 and confirm the rule is explicit and consistent with D36.
+- Confirm only `specs/app_spec.md` was modified in this task.
+- Run `git status --short` and report the output.
+- Do not stage, commit, push, or merge anything.
+- Do not implement production code or tests.
+
+Report the exact change and verification results.

@@ -1,0 +1,135 @@
+
+Perform a READ-ONLY cross-reference and specification-authority audit of the E-Commerce Order Fulfillment Platform.
+
+## Context: approved authority arrangement
+
+The following arrangement has been approved:
+
+1. specs/pick_pack_ship_spec.md is the authoritative operational specification for AC-06 and AC-07.
+2. specs/picking_spec.md is retained as historical/reference material but is superseded and non-authoritative.
+3. specs/shipping_spec.md is retained as historical/reference material but is superseded and non-authoritative.
+4. specs/order_lifecycle_spec.md remains authoritative for lifecycle states, valid transitions, lifecycle ownership, and D36.
+5. The architecture decision register docs/architecture-decisions.md records this arrangement in Section 7 items 6 and 19.
+6. No D37 has been created. D1–D36 remain unchanged.
+7. All specifications remain Draft.
+
+## Audit scope
+
+Read the relevant content in all current project specifications and documentation, including:
+
+- CLAUDE.md
+- .claude/rules/development-governance.md
+- docs/architecture-decisions.md
+- docs/business-case.md
+- specs/app_spec.md
+- specs/order_intake_spec.md
+- specs/validation_spec.md
+- specs/warehouse_routing_spec.md
+- specs/order_lifecycle_spec.md
+- specs/inventory_spec.md
+- specs/picking_spec.md
+- specs/shipping_spec.md
+- specs/pick_pack_ship_spec.md
+- specs/cancellation_spec.md
+- specs/order_tracking_spec.md
+- specs/admin_dashboard_spec.md
+
+Do not assume earlier audit findings are still accurate. Inspect the current files.
+
+## Part 1 — Find all references to superseded specifications
+
+Search the entire repository documentation for references to:
+
+- picking_spec.md
+- shipping_spec.md
+- pick_pack_ship_spec.md
+- AC-06
+- AC-07
+- operational authority
+- superseded
+- non-authoritative
+- retained for reference
+- lifecycle authority
+
+For every occurrence, record:
+- File and section/line number.
+- The current wording or a concise description.
+- Whether it is consistent, stale, ambiguous, or contradictory.
+- The exact correction needed, if any.
+
+Distinguish historical references from normative instructions. A historical reference is not automatically a defect.
+
+## Part 2 — Verify authority boundaries
+
+Verify all of the following:
+
+A. AC-06 picking operations:
+- Operational requirements point to pick_pack_ship_spec.md Part I.
+- The standalone picking_spec.md is not presented as the current normative source.
+
+B. AC-07 packing and shipping operations:
+- Operational requirements point to pick_pack_ship_spec.md Parts II and III.
+- The standalone shipping_spec.md is not presented as the current normative source.
+
+C. Lifecycle authority:
+- order_lifecycle_spec.md remains authoritative for states and transitions.
+- No operational specification independently takes ownership of lifecycle transitions.
+- D36 remains intact: the lifecycle service is the sole owner of order-state transitions.
+
+D. Architecture decisions:
+- D1–D36 remain unchanged.
+- No D37 has been introduced.
+- Section 7 items 6, 19, and 10 accurately reflect the current reconciliation status.
+- Register version and change-history entries are internally consistent.
+
+## Part 3 — Review known stale references
+
+Specifically inspect:
+
+1. specs/app_spec.md §6 AC-06 and AC-07 rows.
+2. specs/app_spec.md §18 traceability table.
+3. specs/pick_pack_ship_spec.md line/section that refers to app_spec.md §14.1 as "to be created".
+4. docs/architecture-decisions.md Section 7 item 10.
+5. References in specs/admin_dashboard_spec.md and specs/cancellation_spec.md to the standalone picking/shipping specifications.
+6. Related-specification lists in order_lifecycle_spec.md.
+
+Determine whether each reference is actually stale and identify its correct replacement.
+
+Do not automatically change unrelated references or resolve unrelated open decisions.
+
+## Part 4 — Other authority and consistency risks
+
+Identify any cases where:
+- A superseded specification contains a requirement not represented in the combined specification.
+- The combined specification contradicts the lifecycle specification.
+- A cross-reference points to a nonexistent section.
+- A document claims authority it does not have.
+- A register item is marked resolved even though its documented work remains incomplete.
+
+Do not resolve substantive functional or architectural questions during this audit. Report them separately.
+
+## Part 5 — Git and governance checks
+
+Read-only checks only:
+- git branch --show-current
+- git status --short
+- Confirm no files were changed by this audit.
+- Identify which files are tracked and untracked if this can be established without modifying Git state.
+
+Do not stage, commit, push, merge, checkout, reset, or modify any file.
+
+## Required report format
+
+Provide:
+
+1. Executive summary.
+2. Complete reference findings table with file, section, current wording, status, and recommended correction.
+3. Authority-boundary verification for AC-06, AC-07, lifecycle, and D1–D36.
+4. Register reconciliation assessment for items 6, 10, and 19.
+5. Separate list of substantive open issues that must not be silently resolved.
+6. Exact proposed correction scope: filenames and sections only.
+7. Git status and confirmation that no files were modified.
+
+Be precise. Do not claim a complete audit if any listed file or relevant section could not be read. Report missing or incomplete coverage explicitly.
+
+STRICTLY READ-ONLY. Do not edit files or create D37.

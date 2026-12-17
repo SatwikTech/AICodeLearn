@@ -1,0 +1,46 @@
+Perform a comprehensive READ-ONLY reconciliation assessment of `specs/warehouse_routing_spec.md` against:
+
+- `docs/architecture-decisions.md` (D1–D36)
+- `specs/app_spec.md`
+- `specs/order_intake_spec.md`
+- `specs/validation_spec.md` (latest reconciled version)
+- `specs/order_lifecycle_spec.md` (latest reconciled version)
+- `specs/inventory_spec.md`
+
+Do not modify any file. Do not run Git operations.
+
+Assess the entire warehouse-routing specification, not just known conflicts.
+
+Pay particular attention to:
+
+1. Routing responsibility after preliminary validation.
+2. Single-warehouse fulfillment; no split-warehouse fulfillment.
+3. Proximity-first routing, followed by remaining daily capacity, then stable warehouse ID.
+4. Configurable daily capacity and its calculation.
+5. Routing failures:
+   - `INSUFFICIENT_STOCK` when no single warehouse can fulfil the complete order.
+   - `NO_WAREHOUSE_CAPACITY` when stock is available but all otherwise eligible warehouses have exhausted capacity.
+   - Technical routing failures must not become business ON_HOLD outcomes.
+6. ON_HOLD handling under D26, D27 and D35.
+7. Recovery routing only after successful revalidation; order remains ON_HOLD until confirmation.
+8. Routing is read-only with respect to inventory: no reservation, deduction, restoration or inventory row locks.
+9. Lifecycle-service ownership under D36. Routing must not independently modify order state.
+10. Audit history, reason codes, SYSTEM actor, correlation IDs and UTC timestamps under D23, D31 and D34.
+11. Authorization and separation of CUSTOMER, WAREHOUSE_WORKER, ADMIN and SYSTEM.
+12. Technical failures, retry behavior and error handling.
+13. Acceptance criteria, tests, traceability, open decisions and cross-specification references.
+
+For every finding, provide:
+- Specification section and exact location.
+- Existing wording or behavior.
+- Relevant approved decision or specification requirement.
+- Classification: conflict, omission, ambiguity, or consistent.
+- Recommended correction, if needed.
+
+Pay special attention to the known potential conflict in §8 concerning routing failures and ON_HOLD.
+
+Do not assume unresolved decisions have been approved. Do not invent business rules. Preserve the current draft status.
+
+At the end, provide a proposed correction plan grouped by section, list unresolved decisions that require architectural approval, and confirm that no file or Git state was changed.
+
+Stop after reporting your assessment. Do not edit anything.

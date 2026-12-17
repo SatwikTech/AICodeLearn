@@ -1,0 +1,78 @@
+Continue the order-tracking reconciliation audit. This is a READ-ONLY cross-specification verification task.
+
+The following tracking access model has now been explicitly approved:
+
+- CUSTOMER: may view only their own orders.
+- WAREHOUSE_WORKER: may view tracking information only for orders assigned to their warehouse.
+- ADMIN: may view tracking information across all warehouses.
+- SYSTEM: may generate and record automated events but is not a human tracking user.
+
+### 1. Read the remaining specifications completely
+
+Read the complete current contents of:
+
+1. `specs/order_intake_spec.md`
+2. `specs/validation_spec.md`
+3. `specs/warehouse_routing_spec.md`
+4. `specs/inventory_spec.md`
+5. `specs/cancellation_spec.md`
+6. `specs/pick_pack_ship_spec.md`
+7. `specs/admin_dashboard_spec.md`
+
+Also re-read the relevant current sections of:
+- `specs/order_tracking_spec.md`
+- `specs/order_lifecycle_spec.md`
+- `docs/architecture-decisions.md`
+
+Do not rely on prior summaries.
+
+### 2. Verify cross-specification consistency
+
+Specifically verify:
+
+- The approved tracking access model against D13, D30 and the admin-dashboard specification.
+- Customer ownership checks and uniform not-found behavior against the intake and lifecycle API contracts.
+- Event fields and actor values against D5, D31 and lifecycle Section 10.
+- Shipping and carrier event sources, timestamps, idempotency and SYSTEM attribution against D11, D12 and the combined pick-pack-ship specification.
+- Cancellation, refund and return timeline information against D24, D25 and D32.
+- Warehouse assignment and reassignment history against the routing specification.
+- UTC timestamps and API serialization against D23.
+- Cursor pagination against D33.
+- Technical error responses against D17.
+- PII-safe logging against D34.
+- Read-only tracking behavior and lifecycle-service ownership against D31 and D36.
+
+### 3. Assess all 15 findings
+
+For each T-01 to T-15, report whether the original finding remains valid, is already addressed elsewhere, needs adjustment, or requires an open decision.
+
+Pay particular attention to:
+- Whether the lifecycle event schema already defines an authoritative field set.
+- Whether the timeline is a cursor-paginated endpoint under D33.
+- Whether the existing specifications establish a consistent database read model.
+- Whether a stable technical error code already exists and can be reused.
+- Whether the event tie-breaker can be grounded in an existing unique identifier.
+- Whether return and refund details should be shown or only referenced in the timeline.
+
+### 4. Proposed correction plan
+
+Produce a revised, numbered correction plan limited to `specs/order_tracking_spec.md`.
+
+Separate:
+- Corrections dictated by approved decisions.
+- The approved role-access model.
+- Choices that still require my approval.
+- Open questions that must remain open.
+
+Do not invent field names, error codes, event types, pagination exceptions or display policies where the existing specifications do not establish them.
+
+### 5. Strict boundaries
+
+- Read-only audit only.
+- Do not modify any file.
+- Do not create new architecture decisions.
+- Do not change existing open-decision statuses.
+- Do not stage, commit, push or merge.
+- Finish with `git status --short` and confirm the working tree was not modified.
+
+Return the complete findings and revised correction plan.

@@ -1,0 +1,436 @@
+# Comprehensive Cross-Specification Audit — Read Only
+
+You are conducting a comprehensive architecture and specification quality audit of the E-Commerce Order Fulfillment Platform.
+
+Your role is Specification Auditor and Architecture Compliance Reviewer.
+
+The human project owner is the AI-Native Engineer and final architecture authority.
+
+## 1. Mandatory operating constraints
+
+This is a STRICTLY READ-ONLY audit.
+
+You MUST NOT:
+
+- Modify, create, rename, move or delete any file.
+- Generate production code, tests or database migrations.
+- Modify specifications, governance rules or architecture decisions.
+- Stage, commit, push, merge or otherwise change Git state.
+- Resolve open decisions on your own.
+- Create D37 or any new architecture decision.
+- Treat historical or superseded specifications as authoritative.
+- Assume that an earlier audit report accurately describes the current files without checking them.
+
+You may read files, search the repository, inspect Git status and produce an audit report.
+
+If a problem requires an architecture decision or human approval, report it rather than resolving it.
+
+## 2. Complete file inventory and reading requirement
+
+Read the COMPLETE current contents of:
+
+### Governance
+- CLAUDE.md
+- .claude/rules/development-governance.md
+
+### Business and architecture
+- docs/business-case.md
+- docs/architecture-decisions.md
+
+### Core specifications
+- specs/app_spec.md
+- specs/order_intake_spec.md
+- specs/validation_spec.md
+
+### Fulfillment specifications
+- specs/warehouse_routing_spec.md
+- specs/order_lifecycle_spec.md
+- specs/inventory_spec.md
+
+### Combined operational specification
+- specs/pick_pack_ship_spec.md
+
+### Other functional specifications
+- specs/cancellation_spec.md
+- specs/order_tracking_spec.md
+- specs/admin_dashboard_spec.md
+
+### Historical specifications
+- specs/picking_spec.md
+- specs/shipping_spec.md
+
+### Repository context
+- README.md
+
+If any file is missing, unreadable, or only partially read, report that explicitly.
+
+Do not claim a complete audit if any in-scope file was not fully read.
+
+For long files, read in consecutive ranges until the entire file has been covered. Record the sections and line ranges actually inspected.
+
+## 3. Authority and governance audit
+
+Verify:
+
+1. CLAUDE.md and development-governance.md consistently define the project's governance rules.
+2. The No-Hand-Coding Rule is explicit and consistent.
+3. The Spec-Is-Truth Rule is explicit and consistent.
+4. The PR-Only Merge Rule is explicit and consistent.
+5. The Synthetic-Data Rule is explicit and consistent.
+6. The approved specification authority structure is unambiguous.
+7. pick_pack_ship_spec.md is authoritative for AC-06 and AC-07 operational requirements.
+8. order_lifecycle_spec.md is authoritative for lifecycle transitions under D36.
+9. picking_spec.md and shipping_spec.md are explicitly superseded and non-authoritative.
+10. No active specification or governance instruction accidentally directs agents to implement from the superseded files.
+11. No specification claims authority that conflicts with another specification or approved architecture decision.
+
+Identify any ambiguity in the instructions given to future Claude agents.
+
+## 4. Architecture decision compliance audit
+
+Read the complete D1–D36 decision text in docs/architecture-decisions.md.
+
+Create a decision compliance matrix with:
+
+- Decision ID.
+- Approved architectural rule.
+- Specification sections implementing it.
+- Consistency result.
+- Missing or conflicting references.
+- Whether further clarification is needed.
+
+Check EVERY decision D1 through D36.
+
+Do not treat Section 6 or Section 7 reconciliation item numbers as architecture decision IDs.
+
+Do not create D37.
+
+Preserve the distinction between:
+- Approved architecture decisions.
+- Approved Stage 2 clarifications.
+- Resolved reconciliation findings.
+- Unresolved architecture decisions.
+- Open specification-level decisions.
+
+Do not mark an open item resolved simply because a related decision exists.
+
+## 5. End-to-end business workflow audit
+
+Trace the entire order journey across specifications:
+
+1. Upstream order intake.
+2. Mandatory field and customer identity checks.
+3. Initial order creation in CREATED.
+4. Business validation.
+5. ON_HOLD classification and reason codes.
+6. Warehouse routing.
+7. Single-warehouse assignment.
+8. Confirmation and atomic inventory deduction.
+9. ON_HOLD recovery.
+10. Picking.
+11. Packing.
+12. Shipping label generation.
+13. Stubbed carrier acceptance and SHIPPED transition.
+14. OUT_FOR_DELIVERY and DELIVERED carrier events.
+15. Customer cancellation.
+16. Inventory restoration.
+17. Refund processing.
+18. Return initiation.
+19. Customer tracking.
+20. Warehouse worker tracking.
+21. Admin dashboard and reporting.
+
+At each boundary, check that the producing specification and consuming specification agree on:
+
+- Inputs and outputs.
+- Preconditions and postconditions.
+- State ownership.
+- State transitions.
+- Error classifications.
+- Reason and error codes.
+- Transaction boundaries.
+- Idempotency.
+- Audit/history records.
+- Timestamps.
+- Actor identity and authorization.
+- Data visibility.
+
+Identify any missing handoff contract.
+
+## 6. Mandatory cross-specification consistency checks
+
+### A. Order intake and validation
+
+Verify:
+- Missing mandatory fields are rejected before CREATED.
+- A missing shipping address is an intake rejection.
+- A supplied but malformed address follows the validation/ON_HOLD process, subject to approved rules.
+- PAID and PENDING are handled consistently.
+- Invalid upstream customer_id is rejected before CREATED.
+- user_id and customer_id are separate identities.
+- Customer identity mapping and provisioning remain explicitly open where not decided.
+- Intake technical failures are not misclassified as business holds.
+- Duplicate upstream order handling is consistent.
+
+### B. Validation and warehouse routing
+
+Verify:
+- Preliminary stock validation is distinct from final confirmation-time stock recheck.
+- Preliminary stock validation considers availability across warehouses.
+- Routing selects one warehouse for the entire order.
+- No split fulfillment is permitted.
+- Routing does not reserve or deduct inventory.
+- Confirmation performs the locked final stock recheck.
+- No eligible warehouse, insufficient stock and capacity failures are correctly classified.
+- ON_HOLD recovery follows D26 and D35.
+- Failed routing attempts do not erase or overwrite successful assignments.
+
+### C. Lifecycle and inventory
+
+Verify:
+- Lifecycle service is the sole owner of state transitions (D36).
+- Inventory services cannot independently change order state.
+- Inventory changes and associated lifecycle transitions are coordinated in the same PostgreSQL transaction.
+- Lock ordering follows D10.
+- Inventory cannot become negative.
+- Confirmation deducts inventory exactly once.
+- Picking does not deduct inventory a second time.
+- Cancellation restoration follows D9.
+- PICKED cancellation is handled consistently.
+- No-prior-deduction cases differ from inconsistent-ledger failures.
+- Inventory ledger and lifecycle history remain transactionally consistent.
+
+### D. Picking, packing and shipping
+
+Treat pick_pack_ship_spec.md as the sole operational authority for AC-06 and AC-07.
+
+Verify:
+- D4 Option A is implemented consistently.
+- Missing items or insufficient quantities raise PartialPickException.
+- Excess quantities, unexpected products, zero/negative quantities and empty submissions are validation errors.
+- Every unsuccessful picking attempt leaves the order CONFIRMED.
+- Successful exact-quantity picking reports success and delegates CONFIRMED → PICKED to the lifecycle service.
+- Packing only accepts PICKED orders.
+- Packing does not modify inventory.
+- Packing manifest and item quantities are consistent.
+- Shipping label generation occurs after PACKED.
+- Label generation alone never causes SHIPPED.
+- Stubbed carrier acceptance is the handover event and triggers PACKED → SHIPPED.
+- Carrier acceptance, lifecycle transition and lifecycle history are transactionally consistent under D31/D36.
+- Duplicate carrier events are idempotent.
+- Carrier event processing is SYSTEM-owned.
+- Tracking ID immutability and uniqueness requirements are not contradictory.
+- Physical handover questions remain open where they have not been decided.
+
+### E. Cancellation, refunds and returns
+
+Verify:
+- D24 cancellation eligibility is consistent everywhere.
+- CREATED, ON_HOLD, CONFIRMED and PICKED cancellation behavior is consistent.
+- PACKED and later orders cannot be cancelled through the ordinary cancellation process.
+- Inventory restoration goes to the original assigned warehouse.
+- PAID orders use the original captured amount for refunds.
+- PENDING orders do not receive refunds.
+- Refund provider failure is treated as a technical, retryable failure.
+- Cancellation remains recorded if a refund temporarily fails.
+- Retries are idempotent and do not produce duplicate refunds.
+- ON_HOLD cancellation behavior and any unresolved revalidation dependency are clearly distinguished.
+- Return initiation follows D32 and does not silently initiate a refund or inventory restoration.
+
+### F. Tracking, identity and access control
+
+Verify:
+- CUSTOMER sees only their own orders.
+- WAREHOUSE_WORKER sees only orders currently assigned to their warehouse.
+- ADMIN can see orders across warehouses.
+- SYSTEM is not a human tracking user.
+- Customer ownership uses resolved customer_id, not a customer-supplied identifier.
+- Nonexistent and non-owned customer orders use the same external not-found response.
+- Authorization occurs before returning order details.
+- Current warehouse assignment is checked on each worker request.
+- Historical assignment visibility remains open if not decided.
+- Tracking reads a consistent PostgreSQL snapshot.
+- Tracking is read-only.
+- Timeline pagination follows D33.
+- Timestamp and ordering rules follow D23 and the approved event ordering.
+- Customer-facing actor labels do not expose internal actor IDs.
+- ON_HOLD reason visibility follows the approved customer-safe allowlist.
+- Return and refund details follow the approved visibility restrictions.
+- D34 logging requirements are consistent.
+
+### G. Admin dashboard
+
+Verify:
+- Dashboard access is not implicitly granted by warehouse worker tracking access.
+- Role and warehouse scope are explicit.
+- Metrics have consistent definitions and calculation sources.
+- SLA calculations follow D22.
+- ON_HOLD exclusions are consistent.
+- Order volume, capacity utilization, fulfillment SLA and throughput metrics do not contradict other specifications.
+- Dashboard pagination, timestamp and consistency requirements are clear where applicable.
+
+### H. Cross-cutting non-functional requirements
+
+Check consistency of:
+- Monetary decimal precision and prohibition of floating-point monetary calculations.
+- PostgreSQL TIMESTAMPTZ and UTC API timestamps.
+- Structured JSON logs and correlation IDs.
+- PII protection and secret redaction.
+- JWT/RBAC and backend authorization.
+- Append-only audit/history and inventory records.
+- Database migration append-only rules.
+- Health endpoint behavior.
+- Architecture tests and invariants.
+- Idempotency and transaction boundaries.
+- Stable error codes and safe external error messages.
+- API pagination and deterministic ordering.
+
+## 7. Open-decision and unresolved-item audit
+
+Read all open decisions and reconciliation items in the architecture decision register.
+
+Build a consolidated open-items table with:
+
+- Exact open item ID.
+- Source file and section.
+- Description.
+- Related architecture decisions.
+- Dependent specifications.
+- Whether it blocks implementation.
+- Whether it blocks formal specification approval.
+- Whether it needs a human architecture decision or a specification-level clarification.
+
+Check that:
+- Resolved items are actually resolved in the current specification text.
+- Partially resolved items are labelled accurately.
+- Open items have not been silently closed.
+- Superseded specification references are treated as historical only.
+- No stale cross-references remain.
+- No open decision is duplicated with contradictory descriptions.
+
+Do not resolve any open item during this audit.
+
+## 8. Acceptance criteria and testability audit
+
+Across every active specification, verify that requirements are testable.
+
+Identify:
+- Missing acceptance criteria.
+- Acceptance criteria that cannot be objectively tested.
+- Missing negative scenarios.
+- Missing boundary conditions.
+- Missing authorization tests.
+- Missing concurrency and rollback tests.
+- Missing idempotency tests.
+- Missing audit/history assertions.
+- Missing technical-failure recovery tests.
+- Requirements that lack a clear source of truth.
+
+Do not create tests. Report gaps only.
+
+## 9. Cross-reference and version audit
+
+Search all active Markdown files for:
+
+- Incorrect section references.
+- References to nonexistent files or sections.
+- Stale version references.
+- Contradictory status labels.
+- Stale "to be created" wording.
+- Stale supersession statements.
+- Incorrect AC identifiers.
+- Incorrect decision IDs.
+- References to superseded specifications presented as active requirements.
+
+Distinguish legitimate historical provenance from active operational dependencies.
+
+Verify that all documents retain their actual Draft/Pending Approval status and that no draft has been described as formally approved.
+
+## 10. Required report format
+
+Produce a comprehensive report with the following sections:
+
+### Part 1 — Executive summary
+Overall specification quality and readiness assessment.
+
+### Part 2 — Audit coverage
+A table showing every file, whether it was read completely, and the exact sections/line ranges inspected.
+
+### Part 3 — Architecture decision compliance
+A complete D1–D36 compliance matrix.
+
+### Part 4 — Cross-specification findings
+List all contradictions, omissions, ambiguities and interface gaps.
+
+For each finding include:
+- Unique finding ID.
+- Severity: CRITICAL, HIGH, MEDIUM or LOW.
+- Exact source file and section/line.
+- Related file and section/line.
+- Relevant decision ID.
+- Why it matters.
+- Recommended resolution.
+- Whether human approval is required.
+
+### Part 5 — End-to-end workflow consistency
+Trace the complete order lifecycle and identify broken or ambiguous handoffs.
+
+### Part 6 — Open decisions
+Consolidated list of unresolved decisions and implementation blockers.
+
+### Part 7 — Acceptance criteria and testability
+List missing or insufficient testable requirements.
+
+### Part 8 — Governance and authority
+Confirm whether Claude agents would have unambiguous instructions about which specification to follow.
+
+### Part 9 — Specification readiness assessment
+Classify each active specification:
+- Ready for human approval.
+- Needs minor corrections.
+- Needs significant reconciliation.
+- Blocked by open architecture decisions.
+
+Do not approve specifications on behalf of the human project owner.
+
+### Part 10 — Prioritized remediation plan
+Group findings into:
+- Priority 0: architectural or safety-critical contradictions.
+- Priority 1: cross-specification conflicts that must be resolved before approval.
+- Priority 2: missing requirements or testability gaps.
+- Priority 3: editorial and traceability improvements.
+
+For each proposed remediation, specify the exact files that would need to change.
+
+### Part 11 — Final integrity statement
+Confirm:
+- No files were modified or created.
+- No decisions were approved or changed.
+- No D37 was created.
+- No Git operations changed repository state.
+- Git status before and after audit.
+- Any limitations or incomplete coverage.
+
+## 11. Important audit discipline
+
+Be rigorous and evidence-based.
+
+Do not invent requirements to fill gaps.
+
+Do not interpret silence as approval.
+
+Do not mistake an unresolved question for a contradiction.
+
+Do not treat a proposal as an approved decision.
+
+Do not treat historical documents as authoritative.
+
+Do not recommend resolving multiple independent questions with one broad architecture decision unless they are genuinely inseparable.
+
+Do not hide incomplete coverage.
+
+If you discover a serious contradiction, explain it and stop short of changing either side.
+
+The final report must be sufficiently detailed that the human architect can approve or reject each proposed correction individually.
+
+STOP after producing the report. Do not make any changes.

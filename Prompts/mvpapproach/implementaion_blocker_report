@@ -1,0 +1,133 @@
+Act as a senior software architect and specification auditor for the OrderFlow E-Commerce Order Fulfillment Platform.
+
+TASK: Perform a READ-ONLY impact assessment of the four architect-approved inventory clarifications. Identify the exact minimal documentation changes needed to incorporate them consistently.
+
+Do not edit any files.
+
+1. APPROVED ARCHITECTURAL CLARIFICATIONS
+
+A. Quantity model
+- One integer available_quantity balance per warehouse/product.
+- It represents logical available stock, not physical stock.
+- No separate reserved or allocated quantity.
+- Deduction at CONFIRMED is the allocation mechanism.
+- Routing reads the balance without locks; confirmation rechecks it under the approved D10 locking rules.
+
+B. Initial inventory
+- Populate initial stock through synthetic development/test seed data or fixtures only.
+- No stock-receipt workflow, API or receipt transaction type.
+- Replenishment remains out of MVP scope.
+- Do not introduce an opening-balance or receipt ledger transaction type without approval.
+
+C. Logical versus physical inventory
+- Logical inventory may differ from physical stock.
+- Cancellation restores the complete logical deduction under D9, including after partial picking.
+- Physical put-back, damaged-item handling and physical reconciliation are deferred from the MVP.
+- Do not change D4, D9 or approved cancellation behavior.
+
+D. Restoration uniqueness
+- Each cancellation restoration references its original confirmation deduction ledger entry.
+- A database uniqueness constraint ensures at most one restoration per original deduction.
+- This is an implementation safeguard consistent with D9, D10 and D31, not a new business decision and not D37.
+- Do not confuse this with the still-open restoration idempotency-key design.
+
+2. FILES TO INSPECT
+
+Read the current versions of:
+- docs/architecture-decisions.md
+- specs/inventory_spec.md
+- specs/order_lifecycle_spec.md
+- specs/cancellation_spec.md
+- specs/pick_pack_ship_spec.md
+- specs/warehouse_routing_spec.md
+
+Pay particular attention to:
+- Inventory section 4.1 and 4.2.
+- Inventory section 5 (deduction and confirmation).
+- Inventory section 6 (restoration).
+- Inventory section 8 (ledger).
+- Inventory section 12 (acceptance criteria).
+- Inventory section 14 (open questions).
+- Decision register Section 7 item 11 and its affected-specification list.
+- Existing D6, D9, D10, D31 and D36 wording.
+
+3. REQUIRED ANALYSIS
+
+A. Exact specification impact
+
+For each approved clarification, report:
+- Exact file and section requiring an update.
+- Whether existing wording already covers it.
+- Minimal proposed wording or precise change description.
+- Whether cross-references or acceptance criteria also need updating.
+
+Avoid unnecessary rewrites.
+
+B. Ledger and seed-data consistency
+
+Determine how to describe synthetic initial balances without introducing an unapproved ledger transaction type.
+
+Check whether the current ledger model can distinguish:
+- Initial fixture-provided balance.
+- Confirmation deduction.
+- Cancellation restoration.
+
+Identify ambiguities that must be resolved before implementation. Do not invent transaction types or schema fields.
+
+C. Restoration uniqueness
+
+Identify the most appropriate specification location for the requirement that each restoration references its original deduction and that this reference is unique.
+
+Check compatibility with:
+- D9 exactly-once restoration.
+- D10 locking.
+- D31 append-only inventory ledger.
+- Existing restoration idempotency open questions.
+
+Do not prescribe a specific database column name unless the existing specification already establishes one.
+
+D. Decision register treatment
+
+Recommend how to record these clarifications:
+- Update existing open-question statuses where appropriate.
+- Preserve approved D1-D36.
+- Do not create D37.
+- Do not mark unrelated open questions resolved.
+- Recommend one consolidated clarification or separate clarification notes.
+- Identify affected-specification lists requiring correction.
+
+E. Remaining blockers
+
+Reconfirm which implementation blockers remain open. In particular, do not mark these resolved:
+- Failed-confirmation audit fields.
+- Lifecycle-to-inventory invocation mechanism.
+- Order-state row locking.
+- Confirmation idempotency key.
+
+Keep deferred physical put-back and manual adjustment questions separate from implementation blockers.
+
+4. REQUIRED OUTPUT
+
+Return:
+
+1. Executive summary and readiness verdict.
+2. Table of approved clarification -> affected files/sections -> proposed minimal changes.
+3. Ledger and seed-data consistency analysis.
+4. Restoration uniqueness analysis.
+5. Decision register update recommendation.
+6. Remaining implementation blockers and deferred questions.
+7. Exact proposed edit scope in execution order.
+8. Explicit confirmation that no files or Git state were changed.
+
+5. STRICT CONSTRAINTS
+
+- READ ONLY.
+- Do not edit, create, rename or delete files.
+- Do not create D37.
+- Do not change approved architectural decisions.
+- Do not generate code, tests, migrations or database schemas.
+- Do not commit, push, merge or perform any Git mutation.
+- Do not resolve questions that have not been explicitly approved.
+- Report unresolved dependencies instead of guessing.
+
+Wait for architect review and approval before making any changes.

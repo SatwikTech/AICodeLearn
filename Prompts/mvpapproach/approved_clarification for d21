@@ -1,0 +1,54 @@
+Apply the architect-approved clarification extending D21's UTC
+reporting-day boundary to admin dashboard daily warehouse-capacity
+reporting.
+
+APPROVED CLARIFICATION
+
+1. Admin dashboard daily warehouse-capacity reporting uses UTC
+   calendar days, consistent with D21.
+2. The reporting day begins at 00:00:00 UTC and ends immediately
+   before 00:00:00 UTC on the following day.
+3. Orders are attributed to the reporting day using their
+   persisted warehouse-assignment timestamp.
+4. The dashboard must not use the viewer's local timezone or
+   warehouse-local timezone to redefine this capacity reporting
+   day.
+5. This rule applies specifically to daily warehouse-capacity
+   reporting. It does not define timezone behaviour for every
+   dashboard date filter or other reporting period.
+
+TASKS
+
+1. Inspect architecture-decisions.md Section 6 item 14 and
+   specs/admin_dashboard_spec.md Section 14 item 8.
+2. Record the approved clarification as an extension of D21.
+   Do not create D37.
+3. Resolve Section 6 item 14 and admin §14 item 8.
+4. Update admin_dashboard_spec.md §4.1, §6.4 and any other
+   relevant capacity-reporting references.
+5. Check consistency with warehouse_routing_spec.md and
+   app_spec.md.
+6. Update affected cross-references, version headers and change
+   histories according to existing conventions.
+7. Recalculate Section 6's unresolved count accurately.
+8. Preserve all unrelated open decisions and approved decisions.
+
+CONSTRAINTS
+
+- Documentation only.
+- Do not modify D1–D36 decision text.
+- No D37.
+- Do not introduce a universal dashboard timezone rule.
+- Do not change warehouse-local timezone behaviour.
+- No code, tests, migrations, agents, hooks or skills.
+- No Git operations.
+- Keep all specifications Draft — Pending Human Review and Approval.
+
+REPORT
+
+List every file and section changed.
+Show the exact D21 extension.
+Confirm both open items were resolved.
+Show the updated Section 6 unresolved count and calculation.
+Confirm unrelated open items remain unchanged.
+Confirm no underlying unapproved policy was introduced.

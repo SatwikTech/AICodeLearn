@@ -1,0 +1,90 @@
+## Task: Record Approved H2 and H3 Clarifications in the Decision Register
+
+Update `docs/architecture-decisions.md` only.
+
+### 1. Approval details
+
+The architect has approved the following clarifications:
+
+- **H2 approval reference:** H2 — Architect approval in the ChatGPT conversation, 2026-12-29.
+- **H3 approval reference:** H3 — Architect approval in the ChatGPT conversation, 2026-12-29.
+
+### 2. H2 clarification — successful confirmation
+
+Record the successful confirmation transaction boundary:
+
+- Routing is a separate, read-only operation outside the confirmation transaction.
+- The confirmation transaction acquires inventory locks in D10 order.
+- It rechecks stock for all order items.
+- It deducts inventory atomically.
+- It transitions the order to `CONFIRMED`.
+- The inventory deduction, order-state transition, and associated lifecycle, ledger, and audit records are committed together.
+- A technical failure rolls back the transaction and preserves the previous valid state.
+
+### 3. H3 clarification — insufficient stock
+
+Record the insufficient-stock business outcome:
+
+- If the locked stock recheck finds insufficient stock for any item, no inventory is deducted for any item.
+- The lifecycle service transitions the order to `ON_HOLD` with reason code `INSUFFICIENT_STOCK`.
+- The `ON_HOLD` transition, lifecycle history, and associated audit record are persisted in the same confirmation transaction.
+- The transaction commits this business outcome.
+- A technical or database failure rolls back the entire transaction and preserves the previous valid state.
+
+**Important architectural distinction:** Do not imply that D6 or D36 independently establishes the H3 transaction boundary. H3 is an architect-approved clarification that supplements the existing decisions. Preserve the distinction between H2 and H3.
+
+### 4. Register changes
+
+Update Section 7, item 11, sub-item 3, to record both H2 and H3 as approved clarifications.
+
+- Preserve item 11's overall status as **Partly resolved**.
+- Keep all unrelated sub-items and open questions unchanged.
+- Keep Section 6, item 5 (failed-confirmation audit record fields) open.
+- Do not mark item 11 fully resolved.
+- Do not create D37.
+- Do not modify any approved decision from D1 through D36.
+
+### 5. Version and change history
+
+- Update the decision-register header version to `1.8`, following the existing versioning convention.
+- Append the 1.8 change-history row after the 1.7 entry.
+- Use the date `2026-12-29`.
+- State that H2 and H3 were recorded as architect-approved clarifications.
+- State that no existing decision was changed and no D37 was created.
+- State that no specification was approved.
+- Preserve the remaining open work and blockers.
+
+### 6. Strict scope restrictions
+
+You are authorized to modify only:
+
+`docs/architecture-decisions.md`
+
+Do not modify:
+- Any specification file.
+- `CLAUDE.md` or governance rules.
+- Application code, tests, migrations, or configuration.
+- Any other documentation file.
+
+Do not:
+- Commit or amend commits.
+- Push or merge.
+- Create a branch or pull/merge request.
+- Run broad cleanup or unrelated formatting changes.
+
+### 7. Verification and report
+
+After editing:
+
+1. Show the exact diff for `docs/architecture-decisions.md`.
+2. Confirm the header version is 1.8.
+3. Confirm the 1.8 history row is present and dated 2026-12-29.
+4. Confirm Section 7, item 11 remains Partly resolved.
+5. Confirm H2 and H3 are separately and accurately described.
+6. Confirm Section 6, item 5 remains open.
+7. Confirm D1–D36 are unchanged and D37 was not created.
+8. Confirm no other files were modified.
+
+If the existing register structure makes it impossible to record H2 and H3 accurately without changing unrelated content, stop and report the issue rather than improvising.
+
+Do not proceed beyond this documentation update.

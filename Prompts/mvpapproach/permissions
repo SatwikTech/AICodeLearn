@@ -1,0 +1,17 @@
+Inspect the effective permission configuration in this Claude Code session.
+
+Determine whether any active permission rule, including rules contributed by the installed Claude Harness Engine plugin, automatically permits:
+
+- git commit
+- git push
+- git merge
+- gh pr create
+- gh pr merge
+
+Inspect the applicable settings and permission sources, distinguishing built-in rules, project settings, user settings, and plugin settings.
+
+Do not execute any Git or GitHub commands.
+
+Do not modify settings or permission rules.
+
+Report which commands are automatically allowed, denied, or require approval. If the effective permission cannot be determined, explicitly say so.

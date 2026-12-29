@@ -1,0 +1,57 @@
+Apply the architect-approved D21 daily-capacity reporting-boundary
+clarification to the OrderFlow documentation.
+
+APPROVED ARCHITECTURAL CLARIFICATION
+
+Daily warehouse capacity uses UTC calendar days.
+
+1. A reporting day begins at 00:00:00 UTC and ends immediately
+   before 00:00:00 UTC on the following calendar day.
+2. An order consumes capacity for the UTC calendar date derived
+   from its persisted warehouse-assignment timestamp.
+3. Capacity accounting uses the warehouse assignment timestamp,
+   not order creation time, payment time, confirmation time or
+   dashboard query time.
+4. Warehouse-specific timezone configuration is not required
+   for MVP.
+5. This clarification is consistent with D21 and D23.
+
+TASKS
+
+1. Inspect D21 and all existing references to daily capacity.
+2. Record this as an approved clarification to D21 in
+   docs/architecture-decisions.md.
+3. Preserve the original D21 decision wording wherever possible.
+   Do not create D37.
+4. Update relevant specifications, especially:
+   - specs/admin_dashboard_spec.md
+   - specs/warehouse_routing_spec.md
+   - specs/app_spec.md, where applicable.
+5. Resolve the existing open item concerning the D21 reporting-day
+   boundary.
+6. Update cross-references and change histories where required.
+7. Check whether this item is included in Section 6's unresolved
+   count. If it is, update the count accurately. Do not change
+   unrelated unresolved items.
+8. Keep all specifications Draft — Pending Human Review and
+   Approval.
+
+CONSTRAINTS
+
+- Do not alter unrelated approved decisions.
+- Do not change D23.
+- No D37.
+- No code, tests, migrations or implementation.
+- No agent, hook or skill changes.
+- No Git operations.
+- Do not introduce warehouse-local timezone behaviour.
+- Do not silently resolve unrelated open items.
+
+REPORT
+
+List all files and sections changed.
+Show the exact D21 clarification wording.
+Explain how the assignment timestamp determines the reporting day.
+Identify the open item resolved and show the updated unresolved
+count, if applicable.
+Confirm that D1–D36 remain intact and no D37 was created.

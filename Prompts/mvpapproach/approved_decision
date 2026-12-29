@@ -1,0 +1,20 @@
+The architect has already approved the substance of Option A in this conversation. The approved H3 behavior is:
+
+- Insufficient stock during confirmation is a business outcome.
+- No inventory deductions occur.
+- The lifecycle service transitions the order to ON_HOLD with INSUFFICIENT_STOCK.
+- The ON_HOLD state, lifecycle history, and associated audit record are persisted in the same confirmation transaction.
+- The transaction commits this business outcome.
+- A technical or database failure rolls back the transaction and preserves the previous valid state.
+
+Please proceed as follows:
+
+1. Inspect `docs/architecture-decisions.md`, especially its unresolved items and reconciliation section.
+2. Determine whether an existing unresolved item can accurately record this approved transaction-boundary clarification.
+3. If a suitable existing item exists, propose the precise wording and explain how it should be marked resolved. Do not edit the register yet.
+4. If no suitable existing item exists, stop and explain why a new decision-register entry would be necessary. Do not create D37.
+5. Do not modify D6, D7, D10, D17, D31, D35, or D36.
+6. Do not edit any specification files yet.
+7. Do not modify code, tests, migrations, or configuration. Do not commit, push, or merge.
+
+Return the relevant existing register item, if found, and the exact proposed wording for recording the approved clarification.

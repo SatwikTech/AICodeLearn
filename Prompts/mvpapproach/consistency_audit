@@ -1,0 +1,90 @@
+Perform a FINAL READ-ONLY CONSISTENCY AUDIT of the current
+OrderFlow specification set and architecture decision register.
+
+ROLE:
+Act as a senior specification auditor. The architect owns all
+decisions. Do not make changes.
+
+SCOPE:
+- CLAUDE.md and applicable governance rules
+- docs/architecture-decisions.md
+- All current specifications under specs/
+- Cross-references between the specifications
+
+VERIFY:
+
+1. Quantity model
+- Positive whole-number requested quantities.
+- Non-negative integer logical available_quantity.
+- No reserved or allocated quantity field.
+- Routing remains read-only.
+- Confirmation performs the authoritative locked stock check.
+- Fixture initialization exception and operational ledger rules
+  remain consistent with D31.
+- No obsolete decimal or fractional inventory quantity rules remain.
+
+2. Inventory and transaction consistency
+- H2 successful confirmation.
+- H3 insufficient-stock confirmation.
+- Approved H3 ON_HOLD recovery extension.
+- D9 cancellation restoration.
+- D10 lock ordering and all-or-nothing behaviour.
+- D31 append-only records and projection consistency.
+- D36 lifecycle service ownership and transaction boundaries.
+
+3. Capacity and routing
+- D20 routing priority.
+- D21 daily maximum orders capacity.
+- Admin dashboard capacity definitions.
+- Identify every unresolved day-boundary dependency.
+- Ensure operational workload metrics are not treated as capacity.
+
+4. Lifecycle and cancellation
+- D1 lifecycle states.
+- D24 cancellation eligibility.
+- D26 ON_HOLD recovery.
+- D35 recovery transition rules.
+- D36 lifecycle ownership.
+- Identify any contradictory cancellation or recovery behaviour.
+
+5. Specification governance
+- Confirm all specifications remain Draft — Pending Human
+  Review and Approval.
+- Confirm D1–D36 decision text is unchanged.
+- Confirm no D37 exists.
+- Check version headers and change histories for consistency.
+- Identify the admin_dashboard_spec.md versioning gap without
+  changing its convention.
+- Check supersession references for the original picking and
+  shipping specifications.
+
+6. Open decisions and implementation blockers
+- Verify each open item against its specification and register
+  reference.
+- Distinguish genuine MVP implementation blockers from
+  deferred features and documentation-only gaps.
+- Reassess the five proposed Section 6 additions without adding
+  them.
+- Confirm the Section 6 unresolved count remains 25.
+- Do not silently mark any unresolved item as resolved.
+
+OUTPUT:
+A. Executive summary and readiness assessment.
+B. Findings grouped by Critical, High, Medium and Low.
+C. Cross-file consistency matrix.
+D. Confirmed resolved items.
+E. Remaining MVP implementation blockers.
+F. Deferred items that do not block MVP.
+G. Recommended architect decisions, one decision at a time.
+H. Exact file and section references for every finding.
+
+CONSTRAINTS:
+- READ ONLY. Do not edit any file.
+- Do not create or modify decisions.
+- Do not create D37.
+- Do not change version numbers or histories.
+- Do not write code, tests or migrations.
+- Do not run Git operations.
+- Do not begin implementation.
+- Do not assume an item is approved merely because it appears
+  in a specification.

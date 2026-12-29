@@ -1,0 +1,71 @@
+## Task: Final Read-Only H2/H3 Consistency Review
+
+Perform a read-only consistency audit of:
+
+1. `docs/architecture-decisions.md` — version 1.9, Section 7, item 11.
+2. `specs/inventory_spec.md` — version 1.2.
+3. `specs/order_lifecycle_spec.md` — version 1.6.
+
+### Verify H2 — successful confirmation
+
+Confirm:
+- Routing is separate and read-only, outside the confirmation transaction.
+- Confirmation acquires inventory locks in D10 order.
+- Stock is rechecked for all order items.
+- Inventory deduction is atomic.
+- The lifecycle service owns the CONFIRMED transition.
+- Inventory deductions, state transition, ledger, lifecycle history and associated audit records are transactionally consistent.
+- Technical failures roll back the transaction and preserve the previous valid state.
+
+### Verify H3 — initial confirmation with insufficient stock
+
+Confirm:
+- No inventory is deducted for any item.
+- CREATED transitions to ON_HOLD with INSUFFICIENT_STOCK.
+- The ON_HOLD transition, lifecycle history and audit record are persisted in the same confirmation transaction.
+- The transaction commits the business outcome.
+- Technical/database failure rolls back and preserves the previous valid state.
+
+### Verify H3 recovery extension
+
+Confirm:
+- The order remains ON_HOLD when recovery revalidation finds insufficient stock.
+- No inventory is deducted.
+- The applicable updated reason code, lifecycle history and audit record are persisted in the same recovery confirmation transaction.
+- The transaction commits the business outcome.
+- Technical/database failure rolls back and preserves the previous valid state.
+- Initial confirmation and recovery are described distinctly.
+
+### Cross-check governance and decisions
+
+Verify alignment with D6, D7, D10, D17, D26, D31, D35 and D36.
+
+Also check:
+- No inventory service independently changes order state.
+- No conflict with pending-payment handling.
+- No conflict with cancellation or inventory restoration.
+- No invented failed-confirmation audit fields.
+- No D37.
+- Both specifications remain Draft — Pending Human Review and Approval.
+- Register item 11 remains Partly resolved.
+- Section 6, item 5 remains open.
+
+### Restrictions
+
+- Read-only inspection only.
+- Do not edit, format, or create any file.
+- Do not run code generation or tests.
+- Do not stage, commit, push, merge, or create a merge request.
+
+### Report
+
+Return:
+1. Executive summary.
+2. H2 findings.
+3. H3 initial-confirmation findings.
+4. H3 recovery findings.
+5. Cross-specification contradictions or omissions.
+6. Remaining blockers, separated into implementation blockers and deferred items.
+7. A clear verdict: consistent, consistent with minor gaps, or not ready.
+
+For every finding, identify the exact file and section. Do not assume that an earlier audit result proves the current text is correct.

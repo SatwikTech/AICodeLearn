@@ -1,0 +1,63 @@
+The D21 UTC clarification is applied. The register records it beneath D21 without changing D21 or D23, and the capacity-day boundary is resolved in the specifications that reference it. The Section 6 count stays at 27. The dashboard reporting-day boundary is still open, because the approval covered daily capacity, not dashboard reporting.
+
+Approved clarification wording (recorded beneath D21)
+
+"Approved clarification (2026-12-29): daily warehouse capacity uses UTC calendar days.
+1. A reporting day begins at 00:00:00 UTC and ends immediately before 00:00:00 UTC on the following calendar day.
+2. An order consumes capacity for the UTC calendar date derived from its persisted warehouse-assignment timestamp.
+3. Capacity accounting uses the warehouse assignment timestamp, not order creation time, payment time, confirmation time or dashboard query time.
+4. Warehouse-specific timezone configuration is not required for MVP.
+   This clarification is consistent with D21 and D23. It does not change the text of D21 or D23. The daily reset time and UTC day boundary named in the unresolved details above are resolved by this clarification. The treatment of cancelled orders and reassigned orders in remaining capacity remains open (Section 6 item 17)."
+
+The original D21 decision text, implementation implications and unresolved-details paragraph are unchanged. The clarification follows them.
+
+How the assignment timestamp determines the reporting day
+
+Each warehouse assignment is stored with its timestamp (assigned_at, routing Section 7). That timestamp is converted to a UTC date. The order counts against that UTC date's capacity. A 23:30 UTC assignment on one day counts against that day, and a 00:10 UTC assignment on the next day counts against the next day. Creation, payment, confirmation and dashboard query times play no part. Because the rule is UTC-only, no warehouse-local timezone is needed for MVP.
+
+Files and sections changed
+
+docs/architecture-decisions.md:
+- Header: register version 1.13 to 1.14.
+- Section 3 index: D21 row now reads "Approved; UTC day boundary clarified (2026-12-29); cancellation and reassignment accounting unresolved."
+- D21: approved clarification paragraph added after the unresolved-details paragraph.
+- Section 6 item 14: clarified to cover dashboard reporting only, with a pointer to the D21 clarification.
+- Section 6 item 17: narrowed to cancellation and reassignment accounting. The reset time and UTC day boundary are resolved.
+- Section 7 item 14: the applicable-day boundary is recorded as resolved by the D21 clarification.
+- DN6: the capacity-day boundary is resolved; the dashboard boundary and cancellation accounting remain open.
+- Section 8: row 1.14 added.
+
+specs/warehouse_routing_spec.md:
+- Header: version 1.3 to 1.4.
+- Section 5.3: the assignment-day bullet now uses the UTC calendar day from assigned_at, and the UTC day definition and the no-timezone rule are stated. The reset-time open bullet is removed. The cancellation and release bullets remain open.
+- Section 18 item 10: the reset time and day boundary are marked resolved. Cancellation effects and capacity release remain open.
+- Section 20: row 1.4 added.
+
+specs/admin_dashboard_spec.md (no version or history convention, so no version change):
+- BR-ADM-003: the applicable day is the UTC calendar day of the assignment timestamp. Reporting periods remain governed by Section 14 item 8.
+- Section 6.4: "The day boundary remains open" is replaced by the resolved UTC rule.
+- Section 14 item 1: now marked resolved for the capacity definition.
+
+specs/app_spec.md:
+- Header: version 1.5 to 1.6, with a description appended.
+- Timestamp and time section near line 456: the capacity day boundary is resolved; the dashboard reporting-day boundary remains open.
+- Section 19 item 9: the capacity reset boundary is resolved under item 13.
+- Section 19 item 13: the capacity reset boundary is resolved; the dashboard reporting-day boundary remains open and is not assumed.
+
+No changes were needed in the lifecycle, cancellation, validation or inventory specifications, because none of them contains capacity-day text. The picking and shipping files were not touched.
+
+Open item resolved and count
+
+Resolved: the D21 capacity-day and reset boundary, which is the reset-time part of register Section 6 item 17, and the capacity-day part of routing Section 18 item 10 and admin Section 14 item 1.
+
+Not resolved: dashboard reporting-day boundary (register Section 6 item 14; admin Section 14 item 8; app Section 19 item 13), and cancellation and reassignment effects on capacity (register Section 6 item 17; routing Section 18 item 10).
+
+Section 6 count: no entry was removed. Items 14 and 17 remain open, so the unresolved count stays at 27. Items 3 and 6 are still the two resolved entries among items 3 to 31.
+
+Confirmation
+
+D1 to D36 decision text is intact. D21 and D23 wording is preserved, and the clarification is recorded beneath D21. No D37 was created. All specifications remain "Draft — Pending Human Review and Approval." No code, tests, migrations, agent, hook or skill changes were made, and no Git operations were run.
+
+Ambiguity for architect clarification
+
+The approval says "resolve the existing open item concerning the D21 reporting-day boundary." I read this as covering the capacity day only, because the dashboard reporting boundary is a separate question. If the architect intends the UTC rule to govern dashboard reporting periods too, that needs to be stated explicitly, because it would resolve register item 14 and admin Section 14 item 8.

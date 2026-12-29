@@ -1,0 +1,128 @@
+We are developing the E-Commerce Order Fulfillment Platform (OrderFlow) in MVP mode.
+
+I want to start actively using the installed Claude Harness Engine plugin as part of our development and quality-assurance workflow.
+
+The plugin is installed at:
+
+`C:\CaludeTools\claude_harness_eng_v1\.claude`
+
+It is launched using:
+
+`claude --plugin-dir "C:\CaludeTools\claude_harness_eng_v1\.claude"`
+
+The plugin was previously discovered through Claude Code, and its scaffold and review commands were visible.
+
+Your task is to produce a comprehensive but concise **Harness Engine Readiness Report**.
+
+## Phase 1 — Installation and discovery
+
+Inspect the installed Harness plugin and report:
+
+1. Whether the plugin is correctly installed and discoverable.
+2. Its version and manifest details, if available.
+3. Available slash commands.
+4. Available agents, skills, hooks, scripts, and other components.
+5. Whether any components are project-specific or generic Harness components.
+
+## Phase 2 — Command and workflow analysis
+
+Inspect the available Harness commands, especially:
+
+- Review
+- Scaffold
+
+For each command, explain:
+
+1. Its purpose.
+2. Its execution workflow.
+3. Which agents, skills, scripts, or hooks it invokes.
+4. Whether it reads CLAUDE.md and `.claude/rules/`.
+5. Whether it understands the project's specification hierarchy and governance rules.
+6. Whether it can run in read-only mode.
+7. Whether it creates, edits, or deletes files.
+8. Whether it can execute Git operations, tests, or other commands.
+
+Do not execute these commands during this inspection.
+
+## Phase 3 — Project integration assessment
+
+Inspect the project's existing configuration and determine:
+
+1. Whether `.mcp.json` is configured correctly.
+2. Whether Playwright MCP is available.
+3. Whether the Harness plugin is integrated with the project or merely loaded externally.
+4. Whether project-specific agents and skills already exist.
+5. Whether the current governance rules are sufficient to control agent behavior.
+6. What minimum configuration is missing to use Harness safely.
+
+Pay particular attention to these governance requirements:
+
+- No production hand-coding by the human.
+- Specification-first development.
+- PR-only delivery.
+- Synthetic data only.
+- No unauthorized commits, pushes, or merges.
+- Human approval required for architectural decisions and specification changes.
+
+## Phase 4 — MVP workflow recommendation
+
+Recommend the smallest practical Harness workflow for this project.
+
+Our initial agent roles should be:
+
+- backend-engineer
+- frontend-engineer
+- test-engineer
+- code-reviewer
+
+The main Claude Code session should remain the orchestrator.
+
+Do not recommend creating a large multi-agent ecosystem or unnecessary automation.
+
+Explain how Harness should be used for:
+
+1. Specification review.
+2. Backend implementation.
+3. Frontend implementation.
+4. Test execution and verification.
+5. Independent code review.
+6. Pull-request readiness.
+
+## Phase 5 — Readiness assessment
+
+Provide a table with these columns:
+
+| Component | Current status | Required action | MVP priority |
+|---|---|---|---|
+
+Classify each component as:
+
+- READY
+- PARTIALLY READY
+- NOT CONFIGURED
+- NEEDS VERIFICATION
+
+Conclude with:
+
+1. Overall Harness readiness.
+2. The three most important gaps.
+3. The safest next action.
+4. A recommended sequence for activating Harness in our project.
+
+## Strict restrictions
+
+This is an inspection and reporting task only.
+
+- Do not modify project files.
+- Do not modify Harness plugin files.
+- Do not create agents, skills, hooks, or configuration.
+- Do not execute scaffold or review commands.
+- Do not run tests or implementation workflows.
+- Do not stage, commit, push, merge, or switch Git branches.
+- Do not change existing specifications or architecture decisions.
+- Do not assume a feature exists simply because a command is discoverable.
+- Clearly distinguish verified facts from assumptions or recommendations.
+
+If a file or capability cannot be inspected, explicitly report that limitation instead of guessing.
+
+Wait for human approval after presenting the report.

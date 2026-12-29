@@ -1,0 +1,210 @@
+Act as the OrderFlow specification documentation editor.
+
+TASK
+Apply the narrowly scoped documentation updates below to reflect the architect-approved inventory quantity-model clarifications and resolve the identified cross-specification inconsistencies.
+
+This task authorizes documentation edits only. It does NOT authorize implementation, code generation, migrations, tests, or Git operations.
+
+GOVERNANCE
+- Follow CLAUDE.md and .claude/rules/development-governance.md.
+- Do not modify production code, tests, migrations, agent definitions, hooks, or skills.
+- Do not commit, push, merge, create branches, or modify Git configuration.
+- Do not create D37.
+- Do not change the wording or meaning of D1–D36.
+- Preserve all existing approved decisions and unrelated specification content.
+- Do not mark entire specifications as approved. Their overall status remains Draft — Pending Human Review and Approval.
+- Do not invent resolutions for open architectural questions.
+- Make only targeted edits to the files and sections listed below.
+- Before editing, inspect the current versions of all target files and verify the reported sections still exist.
+- If a proposed edit would require an unapproved architectural decision, leave that item unchanged and report it as open.
+
+APPROVED CLARIFICATIONS
+
+1. One integer available_quantity per warehouse/product.
+2. available_quantity represents logical available stock, not physical stock.
+3. No separate reserved or allocated quantity field.
+4. Deduction at CONFIRMED is the allocation mechanism.
+5. Routing performs an unlocked, read-only stock check; confirmation performs the authoritative locked recheck under D10.
+6. Order-item requested quantities must be positive whole numbers (integers).
+7. Synthetic development/test fixtures may initialize the initial inventory balance directly without an inventory ledger transaction. This is a narrow D31 exception.
+8. After fixture initialization, every operational deduction and restoration must update the balance and append its corresponding ledger record in the same database transaction.
+9. Initial fixture balances are not represented by operational ledger entries. Do not define the current balance as the sum of all ledger entries.
+10. No stock receipt workflow, receipt API, receipt transaction type, or replenishment workflow in the MVP.
+11. Logical inventory may diverge from physical stock in the MVP.
+12. Cancellation restores the full logical deduction under D9, including after partial picking.
+13. Physical put-back, physical verification, reconciliation, and damaged-item handling are deferred from the MVP.
+14. Each cancellation restoration references its original confirmation deduction.
+15. A database uniqueness constraint permits at most one cancellation-restoration record per original confirmation deduction.
+16. This safeguard does not resolve the separate restoration idempotency-key design or duplicate-request response.
+17. Automated compensating inventory correction workflows and compensating transaction types are deferred from the MVP.
+18. Incorrect restoration records are append-only integrity exceptions requiring investigation. Do not edit or delete ledger records.
+19. Manual adjustments and their authorization rules remain separate unresolved decisions.
+20. Preserve approved H2, H3, and H3 recovery transaction boundaries.
+21. These clarifications do not create D37 or amend the text of D1–D36.
+
+FILES AND REQUIRED EDITS
+
+A. specs/inventory_spec.md
+
+- Update §2 to explicitly exclude stock receipts, receipt APIs/types, replenishment, physical put-back, physical reconciliation, damaged-item handling, and automated compensating correction workflows from the MVP.
+- Update §3 BR-INV-007 to remove any implication that automated compensating corrections are an MVP capability. State the approved deferral and integrity-exception treatment.
+- Update §4.1 to define available_quantity as one non-negative integer quantity per warehouse/product representing logical available stock.
+- State that there is no separate reserved or allocated quantity.
+- State that deduction at CONFIRMED is the allocation mechanism.
+- Clarify that the initial fixture balance is a baseline and is not derived by summing operational ledger entries.
+- Retain the existing linked_deduction_transaction_id field and clarify its required use for cancellation restorations.
+- Update §4 to describe the synthetic development/test fixture initialization exception. Do not invent an actor identity, provenance schema, order reference, or new transaction type. If a technical provenance requirement remains undefined, preserve it as an open implementation question.
+- Update §4.2 with the approved database uniqueness constraint: at most one cancellation-restoration record may reference a given original confirmation deduction. Clarify that this is a safeguard and does not settle duplicate-request behavior.
+- Update §6.2 so the already-restored check is performed within the appropriate transaction and after the relevant inventory locks are acquired, consistent with D10. Preserve the approved locking order and existing transaction behavior.
+- Update §6.3 to cross-reference the uniqueness safeguard.
+- Update §8 to clarify that the MVP has no opening-balance or receipt ledger transaction type and that compensating correction workflows are deferred.
+- Update §10 so the D31 projection/ledger same-transaction rule applies to operational inventory changes, with only the narrowly scoped initial synthetic-fixture exception.
+- State explicitly that operational deductions and restorations continue to require projection and corresponding ledger updates in the same transaction.
+- State that automated compensating correction workflows are deferred and incorrect restoration records require investigation.
+- Update §12.1 and §12.2 to test the fixture exception, operational projection/ledger transaction consistency, and database restoration uniqueness. Do not specify a correction workflow that has not been approved.
+- Update §13 to reflect the approved quantity model.
+- Update §14:
+  - Resolve items 1 and 2 using the approved quantity model.
+  - Resolve requested-quantity type/validity using positive whole-number quantities.
+  - Mark physical put-back and physical availability timing as deferred from the MVP, not as blockers.
+  - Keep manual adjustments open.
+  - Keep restoration idempotency and duplicate-request behavior open.
+  - Keep the detailed integrity-exception procedure open.
+  - Keep fixture actor/provenance implementation details open if the existing architecture cannot establish them without inventing a rule.
+- Add a version 1.3 change-history entry in §16 with date 2026-12-29.
+
+B. specs/app_spec.md
+
+- Update §9.3 to reflect the narrowly scoped fixture initialization exception and preserve D31 for operational changes.
+- Remove any statement implying that compensating correction workflows are part of the MVP.
+- State that incorrect restoration records remain append-only integrity exceptions requiring investigation.
+- Update §9.1 to reference the approved restoration uniqueness safeguard.
+- Keep manual adjustments outside the MVP and their authorization matrix unresolved.
+- Update §8.6 to avoid presenting manual inventory adjustment history as an MVP capability. Mark it deferred or unresolved as appropriate.
+- Update §19 with the relevant remaining open implementation questions. Do not invent answers.
+- Do not change unrelated application requirements.
+
+C. specs/warehouse_routing_spec.md
+
+- Update §5.1 to reference the approved logical integer available_quantity definition.
+- Remove the stale reference to inventory_spec.md §14 item 2 as an unresolved quantity-definition question.
+- Preserve the read-only, unlocked routing check and the D20/D21 selection rules.
+
+D. specs/validation_spec.md
+
+- Update §4.1 and §14 item 2 to remove stale references to the unresolved inventory quantity meaning.
+- Preserve any distinct validation-read locking question that remains open.
+- Do not infer new locking behavior for validation.
+
+E. specs/order_intake_spec.md
+
+- Update §4 to define requested item quantities as positive whole numbers (integers).
+- Correct the stale cross-reference to validation_spec.md if it cites a rule that does not exist.
+- Update §14 item 12 to reflect the approved positive-integer quantity rule.
+- Preserve unrelated intake questions.
+
+F. specs/cancellation_spec.md
+
+- Update §5.2 so any restoration-related checks that require authoritative inventory state are repeated within the appropriate locked transaction. Preserve D10 locking order and avoid treating preliminary reads as authoritative.
+- Update §15 item 6 to state that logical inventory restoration is not conditional on physical put-back and that physical handling is deferred.
+- Do not resolve cancellation-from-ON_HOLD questions.
+
+G. specs/pick_pack_ship_spec.md
+
+- Narrow PICK-OD-08 to the physical handling of picked inventory only.
+- State that physical put-back/reconciliation is deferred from the MVP.
+- Do not change the approved logical cancellation-restoration behavior.
+
+H. specs/order_lifecycle_spec.md
+
+- Update §7 to state that an incorrect restoration is an append-only inventory integrity exception requiring investigation.
+- Do not invent the investigation or correction procedure.
+- Optionally cross-reference the uniqueness safeguard in §11 if this can be done without changing lifecycle behavior.
+- Preserve H2, H3, and the H3 recovery extension exactly in substance.
+- Do not change lifecycle ownership under D36.
+
+I. docs/architecture-decisions.md
+
+- Update the register version to 1.10 if the existing version is 1.9.
+- Add one consolidated Section 7 clarification item using the next available number, 42.
+- Use a clear label such as "Inventory Quantity Model and Ledger Safeguards".
+- Record all approved clarifications in that consolidated entry.
+- Do not create D37.
+- Do not change D1–D36.
+- Update item 11 so quantity-definition sub-items are resolved, while manual adjustments remain open.
+- Update item 17 so PICK-OD-08 is described as an open physical-handling question only, not a logical restoration question.
+- Correct item 34's stale description of the confirmation locking/recheck sequence.
+- Update item 35 to reflect that the relevant specification text is aligned, with review still pending.
+- Update item 36 to include incorrect-restoration integrity exceptions without inventing a correction workflow.
+- Add accurate cross-references to affected specifications.
+- Annotate D6, D9, and D31 only where useful for traceability. Do not alter their decision text.
+- Add an appropriate Section 8 change-history entry for the approved scoped D31 clarification, without describing it as a change to D31 itself.
+- Do not add new Section 6 blockers without separately reporting the proposed additions and their effect on the unresolved-item count.
+- Keep restoration idempotency, duplicate-request behavior, failed-confirmation audit fields, manual adjustments, and other genuinely unresolved decisions open.
+
+J. admin_dashboard_spec.md
+
+- Inspect §6.4.
+- If "inventory storage occupancy" is presented as a warehouse capacity definition, correct or remove that wording because D21 defines capacity in orders per day.
+- Do not change unrelated dashboard requirements.
+
+DO NOT EDIT
+- specs/picking_spec.md
+- specs/shipping_spec.md
+- README
+- Production source code, tests, migrations, or agent/configuration files.
+
+IMPORTANT OPEN QUESTIONS — DO NOT RESOLVE
+
+Keep these open and report their exact locations:
+- Restoration idempotency key and duplicate-request response.
+- Detailed integrity-exception investigation procedure.
+- Fixture actor/provenance mechanism, if not already defined.
+- Manual inventory adjustments and authorization.
+- Confirmation idempotency key.
+- Failed-confirmation audit fields.
+- Lifecycle-to-inventory invocation mechanism.
+- Order-state row locking/version check.
+- Cancellation from ON_HOLD.
+- Product-not-found and missing-warehouse classification.
+- Transaction/event type naming.
+- Any other genuinely unresolved decision found during editing.
+
+H3 REVIEW
+The H3 recovery extension is architect-approved. Check inventory_spec.md §5.4 and order_lifecycle_spec.md §6.3 for explicit commit/rollback wording and acceptance criteria.
+You may make targeted wording corrections to reflect the already-approved behavior:
+- Insufficient stock during recovery means no deduction.
+- Order remains ON_HOLD with updated reason.
+- State, lifecycle history, and audit record commit together in the recovery confirmation transaction.
+- Technical/database failure rolls back the entire recovery transaction and preserves the prior valid state.
+Do not change the approved behavior.
+
+VALIDATION AFTER EDITING
+
+1. Re-read every modified section.
+2. Search for stale references to:
+   - "meaning is open" for inventory quantity;
+   - "corrections are made by compensating records" as an MVP rule;
+   - restoration checks occurring before the required transaction/locks;
+   - physical put-back as a prerequisite for logical restoration;
+   - PICK-OD-08 as an unresolved logical restoration rule;
+   - old register statuses contradicted by these clarifications.
+3. Verify cross-references and section numbering.
+4. Verify no D37 was created and D1–D36 were not changed.
+5. Verify all modified specifications retain Draft — Pending Human Review and Approval.
+6. Verify no implementation files or Git state were changed.
+
+FINAL RESPONSE
+
+Provide:
+1. Executive summary.
+2. Exact files and sections modified.
+3. Summary of changes by file.
+4. Remaining open decisions and implementation blockers.
+5. Any proposed Section 6 register additions, without adding them.
+6. Cross-specification consistency findings.
+7. Version/history updates.
+8. Confirmation that no code, tests, migrations, or Git operations were performed.
+9. Any requested edit that was not made, with the reason.
+
+Do not begin implementation. Stop after documentation edits and report.

@@ -1,0 +1,146 @@
+Act as the OrderFlow specification auditor and documentation editor.
+
+TASK
+Perform a targeted second-pass correction of the documentation changes just applied.
+
+The previous documentation update is complete, but its report identified four remaining consistency and traceability issues.
+
+GOVERNANCE
+- Follow CLAUDE.md and .claude/rules/development-governance.md.
+- Documentation edits only.
+- No production code, tests, migrations, or implementation.
+- No Git operations, commits, pushes, merges, or branches.
+- Do not create D37.
+- Do not modify the text of D1–D36.
+- Preserve all Draft — Pending Human Review and Approval statuses.
+- Do not reopen architect-approved decisions.
+- Do not invent resolutions for genuinely open decisions.
+
+ALREADY APPROVED — DO NOT ASK FOR CONFIRMATION AGAIN
+
+1. Inventory quantity is one non-negative integer available_quantity per warehouse/product.
+2. It represents logical, not physical, stock.
+3. No separate reserved or allocated quantity exists.
+4. Deduction at CONFIRMED is the allocation mechanism.
+5. Order-item requested quantities must be positive whole numbers (integers).
+6. Synthetic development/test fixtures may establish initial balances directly without ledger entries. This is a narrowly scoped D31 exception.
+7. Operational inventory deductions and restorations must update the projection and append the corresponding ledger record in the same transaction.
+8. Cancellation restores the full logical deduction, including after partial picking.
+9. Physical put-back, verification, reconciliation, and damaged-item handling are deferred.
+10. Each cancellation restoration references its original confirmation deduction, with a database uniqueness constraint allowing at most one restoration per original deduction.
+11. Automated compensating correction workflows are deferred. Incorrect restoration records are append-only integrity exceptions requiring investigation.
+12. H2, H3, and the H3 recovery extension are architect-approved.
+13. These clarifications do not create D37 or alter D1–D36.
+
+CORRECTION 1 — VALIDATION QUANTITY STATUS
+
+Inspect validation_spec.md §14 item 14.
+
+If it still describes requested quantity validity or integer quantity rules as unresolved, update it to reflect the approved positive whole-number rule.
+
+Preserve any separate validation-read locking question. Do not conflate quantity validation with locking behavior.
+
+CORRECTION 2 — ADMIN DASHBOARD CAPACITY
+
+Inspect admin_dashboard_spec.md §6.4 and all related capacity references.
+
+D21 defines warehouse capacity in orders per day.
+
+Remove or reclassify any candidate that presents picking/packing workload or storage occupancy as an alternative definition of warehouse capacity.
+
+Do not remove legitimate operational metrics unless they are actually being presented as the capacity definition.
+
+CORRECTION 3 — H3 RECOVERY APPROVAL STATUS
+
+Inspect:
+- inventory_spec.md §5.4
+- order_lifecycle_spec.md §6.3
+- docs/architecture-decisions.md item 11
+- relevant change-history entries
+
+The H3 recovery extension is already architect-approved.
+
+Correct wording that incorrectly implies it is awaiting architect approval.
+
+Distinguish:
+- approval of the H3 recovery behavior, which is complete;
+- review and approval of the complete specifications, which remain pending.
+
+Verify the explicit behavior:
+- insufficient stock during recovery causes no deduction;
+- order remains ON_HOLD with updated reason;
+- state, lifecycle history, and audit record commit together in the recovery confirmation transaction;
+- technical/database failure rolls back the entire recovery transaction and preserves the prior valid state.
+
+Do not change this behavior.
+
+CORRECTION 4 — CHANGE HISTORY AND VERSIONING
+
+Inspect the version headers and change-history tables of:
+- app_spec.md
+- validation_spec.md
+- order_intake_spec.md
+- warehouse_routing_spec.md
+- cancellation_spec.md
+- order_lifecycle_spec.md
+- pick_pack_ship_spec.md
+
+The previous update changed their content but did not update their histories.
+
+For each file:
+- inspect its existing versioning convention;
+- determine whether its content changes require a version increment;
+- add a concise, accurate change-history entry if appropriate;
+- do not invent earlier history;
+- do not change unrelated version history;
+- do not increment a version merely to make all files share the same number.
+
+Report the exact version and history changes.
+
+REGISTER REVIEW — DO NOT EXPAND SECTION 6 YET
+
+Inspect the five proposed Section 6 additions from the previous report:
+1. Confirmation idempotency key.
+2. Order-state row locking/version check.
+3. Lifecycle-to-inventory invocation mechanism.
+4. Incorrect-restoration integrity investigation procedure.
+5. Fixture provenance and actor identity.
+
+Do not add these entries yet.
+
+For each, report:
+- whether it is a genuine implementation blocker;
+- whether it is already covered elsewhere in the register;
+- whether it is required for the MVP;
+- whether it should remain an open decision or be deferred.
+
+Do not change the unresolved-item count.
+
+FINAL VALIDATION
+
+Re-read all modified sections.
+
+Verify:
+- positive whole-number requested quantities are consistently reflected;
+- D21 capacity remains orders per day;
+- H3 recovery is marked architect-approved, not awaiting approval;
+- full specification approval statuses remain Draft — Pending Human Review and Approval;
+- D1–D36 remain unchanged;
+- no D37 exists;
+- the D31 fixture exception remains narrowly scoped;
+- operational ledger/projection transaction rules remain intact;
+- no restoration uniqueness or idempotency requirements were weakened.
+
+FINAL RESPONSE
+
+Provide:
+1. Exact files and sections changed.
+2. Version/history changes by file.
+3. H3 approval-status verification.
+4. D21 capacity consistency findings.
+5. Requested-quantity consistency findings.
+6. Assessment of the five proposed Section 6 additions.
+7. Remaining implementation blockers.
+8. Confirmation that no code, tests, migrations, or Git operations were performed.
+
+Stop after this documentation cleanup. Do not begin implementation.

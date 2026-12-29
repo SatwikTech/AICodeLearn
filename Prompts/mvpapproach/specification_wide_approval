@@ -1,0 +1,105 @@
+## Task: Apply Approved H2 and H3 Clarifications to OrderFlow Specifications
+
+You are working on the OrderFlow E-Commerce Order Fulfillment Platform.
+
+The architect has approved H2 and H3, and they are now recorded in `docs/architecture-decisions.md`, register version 1.8, Section 7, item 11.
+
+Your task is to update the affected specifications so they accurately implement these clarifications.
+
+### 1. Read before editing
+
+Read the relevant sections of:
+
+- `docs/architecture-decisions.md` — Section 7, item 11, including H2 and H3.
+- `specs/inventory_spec.md` — especially Sections 5.2, 5.3, and related transaction, audit, and failure-handling sections.
+- `specs/order_lifecycle_spec.md` — especially Section 6.1, Section 11, and related transaction and state-transition sections.
+
+Also inspect relevant cross-references in the two specifications.
+
+Do not rely on earlier conversation summaries instead of reading the actual files.
+
+### 2. Apply H2 — successful confirmation
+
+Ensure the specifications consistently describe the following:
+
+1. Warehouse routing is a separate, read-only operation outside the confirmation transaction.
+2. The confirmation transaction acquires inventory locks in D10 order:
+   - `warehouse_id` ascending.
+   - `product_id` ascending.
+3. Stock is rechecked for every order item while locks are held.
+4. Inventory deduction is atomic: either all required deductions succeed or none do.
+5. The lifecycle service transitions the order to `CONFIRMED`.
+6. Inventory deduction, order-state transition, inventory ledger records, lifecycle history, and associated audit records are persisted consistently within the same PostgreSQL transaction.
+7. A technical or database failure rolls back the entire transaction and preserves the previous valid state.
+
+### 3. Apply H3 — insufficient-stock business outcome
+
+Ensure the specifications consistently describe:
+
+1. If the locked stock recheck finds insufficient stock for any item, no inventory deduction occurs for any item.
+2. The lifecycle service transitions the order to `ON_HOLD` with reason code `INSUFFICIENT_STOCK`.
+3. The `ON_HOLD` transition, lifecycle history, and associated audit record are persisted in the same confirmation transaction.
+4. The transaction commits this business outcome.
+5. A technical or database failure while processing or persisting the outcome rolls back the entire transaction and preserves the previous valid state.
+6. H3's transaction-boundary clarification is an architect-approved clarification recorded in Section 7, item 11. Do not incorrectly attribute this additional boundary to D36 alone.
+
+### 4. Preserve existing architecture and governance
+
+- The lifecycle service remains the sole owner of order-state transitions under D36.
+- Inventory operations must not independently modify order state.
+- Preserve D6, D7, D10, D17, D31, D35, and D36 without changing their decision text.
+- Preserve the approved pending-payment behavior and ON_HOLD recovery rules.
+- Do not change cancellation, picking, packing, shipping, routing, or other unrelated behavior.
+- Do not invent failed-confirmation audit fields. Section 6, item 5 of the decision register remains open.
+- Do not create D37.
+- Do not mark either specification fully approved. Preserve its Draft — Pending Human Review and Approval status.
+
+### 5. Files authorized for modification
+
+You may modify only:
+
+- `specs/inventory_spec.md`
+- `specs/order_lifecycle_spec.md`
+
+Update version numbers and change-history entries only if required by each document's existing conventions.
+
+Do not modify `docs/architecture-decisions.md` again.
+
+### 6. Consistency checks
+
+After editing, verify:
+
+- Inventory and lifecycle specifications describe identical H2 and H3 transaction boundaries.
+- Successful confirmation and insufficient-stock outcomes are clearly distinguished.
+- No inventory deduction occurs on the insufficient-stock path.
+- Business outcomes are not confused with technical failures.
+- Technical failures preserve the previous valid state.
+- D10 lock ordering is preserved.
+- D36 lifecycle ownership is preserved.
+- Routing remains outside the confirmation transaction.
+- No conflict is introduced with the approved pending-payment and ON_HOLD recovery behavior.
+- No unresolved audit-field requirement has been silently assumed or marked resolved.
+
+If an unresolved requirement prevents a precise correction, stop and report it rather than inventing a rule.
+
+### 7. Strict restrictions
+
+- Documentation changes only.
+- No production code, tests, migrations, configuration, or agent changes.
+- No broad cleanup or unrelated rewriting.
+- No Git commit, amend, push, merge, branch creation, or merge request.
+
+### 8. Final report
+
+Provide:
+
+1. Exact files and sections modified.
+2. Version and change-history updates, if any.
+3. A concise explanation of the H2 successful-confirmation path.
+4. A concise explanation of the H3 insufficient-stock path.
+5. Confirmation that both specifications agree.
+6. Any remaining ambiguity or blockers, especially Section 6, item 5.
+7. Confirmation that the decision register and D1–D36 were not modified.
+8. Git status summary confirming no other files were changed.
+
+Show the exact diff for both modified files. Do not proceed to implementation.

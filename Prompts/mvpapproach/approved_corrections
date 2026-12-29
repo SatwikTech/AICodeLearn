@@ -1,0 +1,49 @@
+Apply two architect-approved documentation corrections to OrderFlow.
+
+APPROVAL 1 — EXPAND SECTION 6 ITEM 30
+
+Expand architecture-decisions.md Section 6 item 30 to cover:
+- Administrative lifecycle-state overrides.
+- Administrative cancellation overrides where D24 makes an order
+  ineligible for cancellation.
+- Related authorization and audit requirements.
+
+Include the unresolved question in cancellation_spec.md §15 item 10
+within the scope of item 30.
+
+Update relevant cross-references in:
+- docs/architecture-decisions.md Section 7 and dependency notes.
+- specs/order_lifecycle_spec.md §17 item 12.
+- specs/cancellation_spec.md §15 item 10.
+
+Do not decide whether administrative overrides are permitted.
+Do not define the authorization model or audit requirements.
+Those remain unresolved.
+
+APPROVAL 2 — CORRECT VALIDATION CROSS-REFERENCE
+
+In specs/validation_spec.md §14 item 6, correct the incorrect
+reference to architecture-decisions.md Section 6 item 12.
+
+It must reference Section 6 item 31, which tracks validation
+trigger and payment authority.
+
+Do not change the underlying open question.
+
+GOVERNANCE
+- Documentation only.
+- Preserve D1–D36 decision text.
+- Do not create D37.
+- Keep Section 6 at 27 unresolved items.
+- Keep every specification Draft — Pending Human Review and Approval.
+- No code, tests, migrations, agent/configuration changes or Git
+  operations.
+- Do not resolve any underlying policy or requirement.
+
+REPORT
+List exact files and sections changed.
+Show the revised wording of item 30.
+Confirm cancellation_spec.md §15 item 10 is cross-referenced.
+Confirm validation_spec.md §14 item 6 points to item 31.
+Recalculate the Section 6 count.
+Confirm no underlying decision was resolved.

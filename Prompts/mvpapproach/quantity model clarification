@@ -1,0 +1,172 @@
+Act as the OrderFlow specification auditor and architecture consistency reviewer.
+
+TASK
+Perform a fresh, READ-ONLY cross-specification impact review of the six architect-approved inventory quantity-model clarifications listed below.
+
+IMPORTANT GOVERNANCE RULES
+- Do not modify, create, delete, rename, or format any files.
+- Do not execute production code, tests, migrations, or database operations.
+- Do not commit, push, merge, or create branches.
+- Do not create D37 or modify D1–D36.
+- Do not treat approval of these clarifications as approval of any specification as a whole.
+- Do not assume that a proposed documentation change is authorized.
+- Follow the repository's CLAUDE.md and development-governance rules.
+- Use repository evidence, including exact file paths and section identifiers. Do not invent content.
+
+APPROVED ARCHITECTURAL CLARIFICATIONS
+
+1. CORE QUANTITY MODEL
+- One integer available_quantity per warehouse/product.
+- It represents logical available stock, not physical stock.
+- No separate reserved or allocated quantity field.
+- Inventory deduction at CONFIRMED is the allocation mechanism.
+- Routing performs an unlocked, read-only stock check.
+- Confirmation rechecks authoritative quantities under the approved D10 row-locking order.
+- Confirmation deductions remain atomic and all-or-nothing.
+
+2. INITIAL INVENTORY
+- Synthetic development/test seed data and fixtures only.
+- No inventory receipt workflow, receipt API, or receipt transaction type.
+- Replenishment is outside MVP scope.
+- Approved D31 exception: synthetic development/test fixtures may establish the initial inventory balance directly without an inventory ledger transaction.
+- This is a narrowly scoped initialization exception.
+- After initialization, every operational deduction and restoration must update the balance and append its corresponding ledger record in the same database transaction.
+- Do not define the current balance as the sum of all operational ledger entries because the initial fixture balance is not represented in that ledger.
+
+3. LOGICAL VERSUS PHYSICAL INVENTORY
+- The MVP accepts divergence between logical inventory and physical stock.
+- Cancellation restores the full logical deduction under D9, including orders that were partially picked.
+- Physical put-back, physical verification, and reconciliation are deferred from the MVP.
+- Do not silently make restoration conditional on physical put-back.
+
+4. CANCELLATION RESTORATION UNIQUENESS
+- Every cancellation-restoration ledger record references its original confirmation-deduction ledger record.
+- A database uniqueness constraint ensures at most one cancellation-restoration record per original confirmation deduction.
+- The uniqueness safeguard applies to cancellation-restoration records.
+- Preserve D9 idempotency requirements and D10 locking requirements.
+- The restoration uniqueness constraint does not itself settle the still-open restoration idempotency-key design or duplicate-request response.
+- Verify that the "already restored" check is performed safely within the appropriate locked transaction boundary, not as an unsafe pre-transaction check.
+
+5. COMPENSATING INVENTORY CORRECTIONS
+- Automated compensating inventory correction workflows are deferred from the MVP.
+- Do not introduce a compensating transaction type or correction-reference model in the MVP.
+- Inventory ledger records remain append-only; do not edit or delete incorrect entries.
+- An incorrect restoration is an inventory integrity exception requiring investigation.
+- Manual adjustments and their authorization rules remain separate unresolved design decisions.
+- Do not weaken or bypass the restoration uniqueness constraint to accommodate hypothetical compensating records.
+
+6. GOVERNING ARCHITECTURE
+- Preserve approved D6, D9, D10, D31, D35, and D36.
+- The fixture initialization exception is narrowly scoped and does not weaken D31 for operational inventory changes.
+- Preserve the approved H2 and H3 transaction boundaries, including the H3 recovery extension.
+- These clarifications do not create D37 and do not change D1–D36.
+
+REVIEW SCOPE
+
+Read the governing files and all potentially affected specifications, not just the files named in the previous assessment.
+
+At minimum inspect:
+- CLAUDE.md
+- .claude/rules/development-governance.md
+- docs/architecture-decisions.md
+- specs/app_spec.md
+- specs/inventory_spec.md
+- specs/warehouse_routing_spec.md
+- specs/order_lifecycle_spec.md
+- specs/cancellation_spec.md
+- specs/pick_pack_ship_spec.md
+- specs/order_intake_spec.md
+- specs/validation_spec.md
+- specs/order_tracking_spec.md
+- specs/admin_dashboard_spec.md
+
+Also inspect any other directly referenced specification or governance file needed to establish consistency.
+
+REVIEW OBJECTIVES
+
+A. Verify each of the six approved clarifications against the current repository content.
+
+B. Identify every required documentation change:
+- Exact file and section.
+- Current wording or omission causing the issue.
+- Proposed correction in concise terms.
+- Whether it is required for architectural consistency, traceability, or implementation readiness.
+- Whether the correction needs further architect approval.
+
+C. Check cross-specification consistency, particularly:
+- Definition and meaning of available_quantity.
+- Initial fixture initialization versus operational ledger transactions.
+- D31 projection/ledger transaction requirements.
+- Confirmation deduction and H2/H3 transaction boundaries.
+- H3 recovery insufficient-stock behavior and rollback.
+- Routing's read-only stock check versus confirmation's locked recheck.
+- Cancellation restoration of full logical deductions after partial picking.
+- Restoration reference fields and database uniqueness enforcement.
+- Placement of the already-restored check within the locked transaction.
+- Append-only behavior and integrity-exception treatment.
+- Outstanding idempotency-key and duplicate-request behavior.
+- Scope exclusions for physical put-back, reconciliation, replenishment, receipts, and automated corrections.
+- Stale references, contradictory open questions, obsolete wording, and incorrect decision-register statuses.
+
+D. Review the architecture decision register:
+- Do not create D37.
+- Do not change D1–D36.
+- Determine whether the approved clarifications should be recorded together as one consolidated Section 7 item.
+- Identify any stale Section 6/7 entries or affected-spec lists.
+- Recommend a register version update only if justified.
+- Do not modify the register.
+
+E. Identify remaining implementation blockers separately from deferred/non-blocking decisions.
+
+F. Check whether any additional files beyond the previously identified inventory, routing, cancellation, pick/pack/ship, and decision-register files require changes.
+
+OUTPUT FORMAT
+
+1. Executive summary
+   - Overall consistency verdict.
+   - Whether documentation can now be updated safely.
+   - Whether inventory implementation remains blocked.
+
+2. Approved clarification verification
+   - A six-row table.
+   - Status for each clarification: consistent, partially reflected, missing, or contradictory.
+   - Supporting file/section references.
+
+3. Required documentation changes
+   - Ordered by file.
+   - Exact section identifiers.
+   - Specific proposed changes.
+   - Severity and rationale.
+
+4. Decision-register impact
+   - Exact proposed register changes.
+   - Clearly distinguish resolved clarifications from still-open decisions.
+   - Do not invent decision numbers.
+
+5. Remaining implementation blockers
+   - List only genuinely blocking decisions.
+   - Identify the exact specification/register location for each.
+   - Explain why implementation cannot safely proceed without resolution.
+
+6. Deferred/non-blocking decisions
+   - List items explicitly deferred from MVP.
+   - Explain why they do not block the approved MVP inventory model.
+
+7. Additional files requiring review or updates
+   - Identify any affected files not included in the previous impact assessment.
+
+8. Recommended next action
+   - Propose the smallest safe documentation-edit scope.
+   - Separate mandatory edits from optional cleanup.
+   - Do not perform any edits.
+
+FINAL SAFETY CHECK
+Before responding, verify that:
+- No file was modified.
+- No Git state was changed.
+- No D37 was created.
+- No unresolved decision was silently converted into an approved rule.
+- All six clarifications were treated as architect-approved.
+- The report distinguishes documentation readiness from implementation readiness.
+
+Return the complete audit report only. Do not make changes.

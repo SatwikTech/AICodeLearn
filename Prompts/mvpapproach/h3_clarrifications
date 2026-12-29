@@ -1,0 +1,31 @@
+Please apply the approved H3 clarification to the OrderFlow specifications.
+
+**Scope**
+- Inspect `specs/order_lifecycle_spec.md` and `specs/inventory_spec.md`.
+- Inspect the relevant approved decisions in `docs/architecture-decisions.md`, especially D6, D7, D10, D17, D31, D35 and D36.
+- Identify the exact sections governing confirmation, insufficient stock, `ON_HOLD`, inventory locking, and transaction boundaries.
+
+**Required behavior**
+When confirmation detects insufficient stock after acquiring inventory locks and rechecking all order items:
+
+1. No inventory deduction occurs for any item.
+2. The lifecycle service transitions the order to `ON_HOLD` with reason code `INSUFFICIENT_STOCK`.
+3. The `ON_HOLD` transition, lifecycle history, and associated audit records are persisted in the same PostgreSQL transaction as the confirmation attempt.
+4. The transaction commits this business outcome.
+5. If a technical or database failure occurs while processing or persisting the outcome, the entire transaction rolls back and the order retains its previous valid state.
+6. Inventory locks must follow D10 ordering.
+7. Inventory must not independently modify order state; preserve D36 lifecycle ownership.
+
+**Constraints**
+- Do not create D37 or change any approved decision.
+- Do not broaden this into unrelated specification cleanup.
+- Do not change the approved H2 routing/confirmation transaction boundary.
+- Preserve existing document versions and change-history conventions; update version/history only if the established convention requires it.
+- Do not modify application code, tests, migrations, or configuration.
+- Do not commit, push, merge, or create a pull/merge request.
+
+**Verification**
+- Check that lifecycle and inventory specifications describe the same transaction behavior.
+- Check that the correction does not conflict with D6, D7, D10, D17, D31, D35 or D36.
+- Report exact files and sections changed, the resulting behavior, and any remaining ambiguity.
+- If the existing wording cannot be corrected without making an additional architectural decision, stop and report the issue instead of assuming an answer.

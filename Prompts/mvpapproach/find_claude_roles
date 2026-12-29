@@ -1,0 +1,47 @@
+Perform the H2 consistency review directly in the main Claude Code session. Do not invoke any Harness agents or skills.
+
+## Scope
+
+Read these four files:
+
+1. `CLAUDE.md`
+2. `docs/architecture-decisions.md`
+3. `specs/order_lifecycle_spec.md`
+4. `specs/inventory_spec.md`
+5. `specs/warehouse_routing_spec.md`
+
+Specifically review the H2 transaction-boundary correction in `specs/order_lifecycle_spec.md` version 1.5.
+
+## Verification criteria
+
+Verify:
+
+1. Warehouse routing is a separate, read-only operation.
+2. Routing does not reserve or deduct inventory.
+3. Confirmation performs the authoritative stock recheck under D10 locking.
+4. Inventory deduction and the CONFIRMED transition are performed atomically.
+5. Inventory ledger and lifecycle/audit records remain transactionally consistent.
+6. Failure rolls back the confirmation transaction.
+7. No wording contradicts D6 or D36.
+8. The other two specifications are consistent with the lifecycle specification.
+
+## Governance
+
+- Approved D1–D36 decisions take precedence over conflicting draft specifications.
+- Do not make architectural decisions.
+- Report unresolved conflicts rather than assuming an answer.
+- Do not modify any files.
+- Do not create reports.
+- Do not execute Bash or Git commands.
+- Do not stage, commit, push, or merge anything.
+
+## Output
+
+Return:
+- Overall H2 status.
+- Findings by file and section.
+- Any contradictions.
+- Whether the H2 correction is consistent with D6 and D36.
+- Any remaining open items that are genuinely separate from H2.
+
+Return findings in the conversation only.

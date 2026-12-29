@@ -1,0 +1,81 @@
+We are preparing to use the installed Claude Harness Engine plugin for our OrderFlow MVP.
+
+The project's five Git-related deny rules have been added to `.claude/settings.local.json` and verified under the effective Deny tab:
+
+- git commit
+- git push
+- git merge
+- gh pr create
+- gh pr merge
+
+Our next objective is to use the existing Harness planner agent for a controlled, read-only specification review.
+
+## Task: Inspect the planner agent before execution
+
+Locate and inspect the complete planner agent definition supplied by the Harness plugin.
+
+Report the following:
+
+### 1. Agent configuration
+- Agent name and purpose.
+- Complete instruction file location.
+- Available tools and permissions.
+- Model configuration, if specified.
+- Whether it can delegate work to other agents.
+
+### 2. File access and modification risks
+Determine whether the planner can:
+- Read project specifications.
+- Read CLAUDE.md and `.claude/rules/`.
+- Write or modify files.
+- Execute Bash commands.
+- Execute Git operations.
+- Invoke other agents.
+- Start autonomous loops or repeated workflows.
+
+### 3. OrderFlow compatibility
+
+Check whether its instructions are compatible with these project requirements:
+
+- No production hand-coding by the human.
+- Specification-first development.
+- Approved architecture decisions take precedence over conflicting draft specifications.
+- PR-only delivery.
+- Synthetic data only.
+- Human approval for architectural decisions and specification changes.
+- No unauthorized commits, pushes, merges, or GitLab operations.
+
+### 4. Safe invocation recommendation
+
+Determine whether the planner can safely perform this task:
+
+Review the H2 transaction-boundary correction in `specs/order_lifecycle_spec.md` version 1.5 against D6 and D36 in `docs/architecture-decisions.md`, and check consistency with `specs/inventory_spec.md` and `specs/warehouse_routing_spec.md`.
+
+The planner must return findings in the conversation only.
+
+It must not edit or create files.
+
+### 5. Final assessment
+
+Classify the planner as:
+
+- SAFE TO USE
+- SAFE WITH RESTRICTIONS
+- NOT SAFE TO USE
+
+Explain the reasoning and provide the exact recommended invocation if safe.
+
+## Strict restrictions
+
+- Inspection only.
+- Do not invoke the planner agent yet.
+- Do not execute Harness review or scaffold commands.
+- Do not modify project or plugin files.
+- Do not create agents, skills, or hooks.
+- Do not execute Git or GitLab operations.
+- Do not change permission settings.
+- Do not create reports inside the repository.
+
+If the complete planner definition cannot be inspected, report that limitation.
+
+Stop and wait for human approval before invoking the planner.

@@ -1,0 +1,58 @@
+Apply the architect-approved H-1 classification and tracking approach
+to the OrderFlow specification repository.
+
+APPROVED CLASSIFICATION
+
+1. Administrative lifecycle overrides
+   - Classification: unresolved architectural/policy decision.
+   - Source: order_lifecycle_spec.md §17 item 12 and
+     architecture-decisions.md §7 items 21 and 29(i).
+
+2. Validation trigger and payment authority
+   - Classification: unresolved architectural/business-rule decision.
+   - Source: validation_spec.md §14 items 1 and 6 and
+     architecture-decisions.md §7 items 22 and 29(j).
+
+3. Prohibited mutations for shipped orders
+   - Classification: unresolved requirement clarification.
+   - Source: app_spec.md NFR-08 and §19 item 7.
+
+4. Missing testing specification
+   - Classification: outstanding documentation deliverable,
+     not an architectural decision.
+   - Source: app_spec.md NFR-07 and §15; register §7 item 25.
+
+TASKS
+
+1. Inspect the exact current wording and status of all four items.
+2. Record each item in the appropriate existing register or
+   specification section.
+3. Add only the two genuine unresolved architectural/business
+   decisions to architecture-decisions.md Section 6.
+4. Do not add the requirement clarification or testing deliverable
+   to Section 6 as architectural decisions.
+5. Update Section 6's unresolved count and any affected index,
+   dependency notes, or cross-references.
+6. Preserve the original meaning and existing decision history.
+7. Do not resolve any of the four underlying issues.
+8. Do not duplicate entries unnecessarily.
+9. Keep all specifications Draft — Pending Human Review and Approval.
+
+GOVERNANCE CONSTRAINTS
+
+- Documentation only.
+- No D37.
+- Do not modify D1–D36 decision text.
+- Do not implement any policy or requirement.
+- No production code, tests, or migrations.
+- No agent, hook, or skill changes.
+- No Git operations.
+- Do not begin implementation.
+
+REPORT
+
+List every file and section changed.
+Show the final Section 6 unresolved count and explain its calculation.
+Show where each of the four items is tracked.
+Identify any ambiguity that requires architect clarification.
+Confirm that no underlying decision was silently resolved.

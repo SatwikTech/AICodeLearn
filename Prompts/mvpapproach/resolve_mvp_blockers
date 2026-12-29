@@ -1,0 +1,127 @@
+## Task: Resolve MVP Inventory Quantity Model and Available Quantity
+
+Act as a senior backend architect reviewing the OrderFlow E-Commerce Order Fulfillment Platform.
+
+We are resolving the first implementation blocker identified in the H2/H3 consistency audit.
+
+**This is an investigation and recommendation task only. Do not edit any files.**
+
+### 1. Read the relevant documentation
+
+Read:
+
+- `docs/architecture-decisions.md`
+  - D6, D7, D9, D10, D31, D36
+  - Section 6 unresolved items 1 and 2
+  - Section 7 inventory specification alignment, item 11
+- `specs/inventory_spec.md`
+  - Sections 3, 5, 6, 7, 8, 14
+- `specs/warehouse_routing_spec.md`
+  - Relevant inventory availability and stock-selection sections
+- `specs/order_lifecycle_spec.md`
+  - Confirmation and inventory-related sections
+
+Read the actual current files, not earlier summaries.
+
+### 2. Architectural context
+
+The following rules are already approved and must not be changed:
+
+- One order is fulfilled by one warehouse (D8).
+- Routing is read-only and does not reserve or deduct stock (D6).
+- Confirmation performs a locked stock recheck.
+- Inventory deduction is atomic: all items succeed or none do.
+- No inventory balance may become negative.
+- Locks follow `warehouse_id` ascending, then `product_id` ascending (D10).
+- Insufficient stock produces `ON_HOLD` with `INSUFFICIENT_STOCK` (D7, H3).
+- No deduction occurs when confirmation finds insufficient stock.
+- Confirmation and its inventory operation follow the approved H2 transaction boundary.
+- ON_HOLD recovery follows the approved H3 recovery extension.
+- Lifecycle service owns all order-state transitions (D36).
+
+### 3. Investigate two unresolved questions
+
+**Question A — Quantity model**
+
+Determine the minimum inventory quantity model required for the MVP.
+
+Consider:
+- Whether one `on_hand_quantity` balance per warehouse/product is sufficient.
+- Whether separate reserved, allocated, picked, or available quantities are actually required.
+- How picked quantities and cancellation restoration under D9 interact with the model.
+- Whether the existing design requires inventory reservation (remember D6 explicitly prohibits reservation during routing).
+- How the model prevents negative stock and supports atomic all-or-nothing deduction.
+
+Do not introduce additional inventory concepts unless existing approved requirements genuinely require them.
+
+**Question B — Meaning of available quantity**
+
+Define exactly what quantity the confirmation transaction must compare against the order's requested quantity.
+
+Consider:
+- Whether available quantity means physical on-hand quantity.
+- Whether any deductions or allocations must be subtracted.
+- How concurrent confirmations affect the value.
+- How the locked recheck differs from the preliminary routing stock check.
+- How insufficient stock is detected for multi-item orders.
+
+### 4. Evaluate MVP-compatible options
+
+Compare at least these alternatives:
+
+1. A single on-hand balance per warehouse/product, with no reservation or allocation model.
+2. Separate on-hand and reserved quantities.
+3. A more elaborate inventory model only if the existing specifications require it.
+
+For each option explain:
+- Data model complexity.
+- Transaction complexity.
+- Concurrency behavior.
+- Compatibility with D6, D9, D10, D31 and D36.
+- Whether it supports the existing MVP acceptance criteria.
+
+### 5. Provide a recommendation
+
+Recommend the simplest model that satisfies all approved requirements.
+
+Include:
+- Proposed inventory balance fields.
+- Exact formula for available quantity.
+- Confirmation stock-check algorithm.
+- Atomic deduction behavior for multi-item orders.
+- How cancellation and restoration work.
+- How partial picking under D4 interacts with the model.
+- At least two concurrency examples.
+- Any assumptions or unresolved dependencies.
+
+Distinguish clearly between:
+- Existing approved requirements.
+- Your architectural recommendation.
+- New decisions requiring architect approval.
+
+### 6. Important constraints
+
+- Do not edit specifications or the decision register.
+- Do not create D37.
+- Do not modify D1–D36.
+- Do not invent requirements or silently resolve unrelated open questions.
+- Do not implement code, tests, migrations, or database schemas.
+- Do not commit, push, merge, or create a merge request.
+- Do not use production or confidential data; use synthetic examples only.
+
+### 7. Final report
+
+Return:
+
+1. Executive summary.
+2. Findings from existing specifications and decisions.
+3. Comparison of the three quantity-model options.
+4. Recommended MVP model.
+5. Exact definition of available quantity.
+6. Confirmation and cancellation examples.
+7. Concurrency and transaction analysis.
+8. New decisions requiring architect approval.
+9. Dependencies and remaining blockers.
+10. Clear recommendation: approve, revise, or investigate further.
+
+Stop after presenting the recommendation. Wait for the architect's decision before making any changes.

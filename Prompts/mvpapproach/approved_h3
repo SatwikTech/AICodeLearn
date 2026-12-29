@@ -1,0 +1,39 @@
+## Task: Record H3 Recovery Extension in the OrderFlow Decision Register
+
+The architect has approved Option A on 2026-12-29: extend the H3 transaction-boundary clarification to ON_HOLD recovery.
+
+### Approved recovery clarification
+
+When an ON_HOLD recovery attempt rechecks inventory and finds insufficient stock:
+
+1. No inventory is deducted.
+2. The order remains ON_HOLD with the applicable updated reason code.
+3. The updated ON_HOLD state, lifecycle history, and associated audit record are persisted in the same recovery confirmation transaction.
+4. The transaction commits this business outcome.
+5. A technical or database failure rolls back the entire transaction and preserves the previous valid state.
+
+This extends H3 to recovery. It does not create D37.
+
+### Instructions
+
+1. Read `docs/architecture-decisions.md`, especially Section 7, item 11 and the change history.
+2. Determine the appropriate place to record this extension within the existing H3 clarification.
+3. Update only `docs/architecture-decisions.md`.
+4. Preserve the distinction between initial confirmation (H3) and ON_HOLD recovery (H3 recovery extension).
+5. Reference the architect's approval as: "H3 recovery extension — Architect approval in the ChatGPT conversation, 2026-12-29."
+6. Follow the established register versioning convention. Increment the version and append a dated change-history entry if required.
+7. Keep item 11 Partly resolved.
+8. Keep Section 6, item 5 open. Do not invent failed-confirmation audit fields.
+9. Do not modify D1–D36 or create D37.
+10. Do not modify either specification file, code, tests, migrations, or configuration.
+11. Do not commit, push, merge, or create a merge request.
+
+### Verification report
+
+Show the exact diff and confirm:
+- H3 recovery extension is recorded.
+- Initial confirmation and recovery behavior are both clear.
+- Item 11 remains Partly resolved.
+- Section 6, item 5 remains open.
+- D1–D36 are unchanged and D37 was not created.
+- No other files were modified.

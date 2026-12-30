@@ -1,0 +1,229 @@
+ORDERFLOW — AUDIT REMEDIATION BATCH 1
+DOCUMENTATION CLEANUP AND TESTING SPECIFICATION
+
+ROLE
+
+Act as a Principal Software Architect and QA Architect.
+
+The human architect has approved the following remediation scope.
+
+This task authorizes documentation changes only.
+
+==================================================
+1. APPROVED SCOPE
+==================================================
+
+A. RET-01 — SHIPPING-LABEL RETRY WORDING
+
+Inspect the active specification:
+
+specs/pick_pack_ship_spec.md
+
+Locate the statement:
+
+"The shipping-label operation must be safe to retry."
+
+This general retry-safety guarantee conflicts with the approved
+retry-safety clarification.
+
+Replace it with wording that makes clear:
+
+- Shipping-label retry behavior and idempotency are not yet specified.
+- No general safe-retry guarantee is currently approved.
+- Retry limits, backoff and provider idempotency remain unresolved.
+- The operation-specific policy requires architect approval.
+
+Do not modify superseded specs/shipping_spec.md.
+
+B. DOC-01 — STALE CANCELLATION REGISTER WORDING
+
+Inspect architecture register Section 7 item 1.
+
+Correct the stale description of lifecycle transitions.
+
+The current D24-approved lifecycle behavior must be reflected:
+- CREATED to CANCELLED is valid.
+- ON_HOLD to CANCELLED is valid.
+- Preserve all other approved cancellation rules.
+
+Do not change D24 original decision text.
+
+C. DOC-02 — UNRESOLVED-DECISION NUMBERING
+
+Establish docs/architecture-decisions.md Section 6
+as the canonical authority for unresolved decision numbering.
+
+Add a cross-reference mapping to corresponding open topics
+in app_spec.md Section 19.
+
+Requirements:
+- Do not renumber Section 6.
+- Do not renumber app_spec Section 19.
+- Preserve all existing unresolved topics.
+- Identify topics that appear in app_spec but are not separately
+  represented in Section 6.
+- Do not silently create or close decisions.
+- Do not change the unresolved-decision count of 27.
+
+D. DOC-03 — HEALTH ENDPOINT STATUS
+
+Clarify the distinction between:
+
+- The already specified NFR-07 target:
+  HTTP 200 within one second of startup.
+- The unresolved measurement conditions in register item 29.
+
+Preserve the existing measurable target.
+
+Do not invent:
+- Measurement methodology.
+- Environment assumptions.
+- Load conditions.
+- Startup readiness definitions.
+
+Keep the remaining measurement conditions open.
+
+E. DOC-04 — SUPERSEDED DOCUMENTS
+
+Accept the existing superseded notices in:
+- specs/picking_spec.md
+- specs/shipping_spec.md
+
+Do not modify either historical specification.
+
+==================================================
+2. TESTING SPECIFICATION — NEW DOCUMENT
+==================================================
+
+Architect approval is granted to create:
+
+specs/testing_spec.md
+
+Document status must be Draft.
+
+The document must establish a test strategy for OrderFlow.
+
+Include these sections:
+
+1. Purpose and scope.
+2. Testing principles and governance.
+3. Test levels:
+   - Unit.
+   - Integration.
+   - API/contract.
+   - Database and transaction.
+   - Concurrency.
+   - Security and authorization.
+   - End-to-end.
+4. Test environment requirements.
+5. Synthetic data and fixture rules.
+6. Requirements-to-test traceability.
+7. Lifecycle transition test matrix.
+8. Validation and ON_HOLD scenarios.
+9. Warehouse routing and capacity scenarios.
+10. Inventory and transaction invariants.
+11. Cancellation and refund scenarios.
+12. Picking, packing and shipping scenarios.
+13. Tracking and administrative authorization.
+14. Rollback and technical-failure tests.
+15. Concurrency and locking tests.
+16. Idempotency and retry test requirements.
+17. Non-functional testing.
+18. Test execution and reporting.
+19. Coverage measurement and thresholds.
+20. Open test-policy dependencies.
+
+IMPORTANT TESTING RULES
+
+- Derive tests from approved specifications and decisions.
+- Link each test requirement to its source specification or decision.
+- Include positive, negative and boundary scenarios.
+- Include tests for all approved lifecycle transitions and prohibited
+  transitions.
+- Include H2 and H3 transaction scenarios.
+- Include D10 locking and D21 capacity concurrency scenarios.
+- Include savepoint rollback on insufficient stock.
+- Include capacity fallback and no stock fallback.
+- Include ON_HOLD recovery behavior.
+- Include technical failure rollback and D34 operational logging.
+- Use synthetic data exclusively.
+
+Do not invent business behavior to fill gaps.
+
+Where behavior depends on unresolved decisions:
+- Identify the dependency.
+- Mark the test as pending policy approval.
+- Do not assume an implementation outcome.
+
+Do not invent a numeric coverage threshold.
+Keep coverage thresholds as an explicit open policy item.
+
+Do not claim that one automated test per decision is an approved
+coverage rule. It may be listed as a recommendation for architect review.
+
+==================================================
+3. DO NOT RESOLVE OPEN ARCHITECTURAL DECISIONS
+==================================================
+
+Preserve the open status of:
+
+- Payment authority and freshness.
+- Price and tax authority.
+- Customer identity mapping.
+- Token and signing-key management.
+- Error-code catalogue and HTTP mapping.
+- Capacity release and reconciliation.
+- Lock timeout and deadlock behavior.
+- Confirmation and restoration idempotency.
+- Administrative override authorization.
+- Retry limits and provider idempotency.
+
+Do not invent a resolution for any of these.
+
+==================================================
+4. GOVERNANCE
+==================================================
+
+- Preserve D1-D36.
+- Do not create D37.
+- Preserve approved dated clarifications.
+- Keep unresolved-decision count at 27.
+- Preserve Draft status.
+- Follow No-Hand-Coding and Spec-Is-Truth.
+- Do not generate production code, application tests or migrations.
+- Do not create agents, skills or hooks.
+- Do not run Harness.
+- Do not stage, commit, push, merge, switch branches or create PRs.
+
+==================================================
+5. VERIFICATION
+==================================================
+
+After changes, verify:
+
+- RET-01 is corrected only in the active specification.
+- DOC-01 accurately reflects D24.
+- DOC-02 provides a clear numbering crosswalk.
+- DOC-03 preserves the one-second health target.
+- Superseded documents remain untouched.
+- testing_spec.md exists and is Draft.
+- Testing requirements are traceable to source specifications.
+- Unresolved policies are explicitly marked pending.
+- D1-D36 remain intact.
+- No D37 exists.
+- Unresolved count remains 27.
+
+Report:
+
+1. Files created.
+2. Files modified.
+3. Exact sections changed.
+4. Version changes and history entries.
+5. Testing specification structure.
+6. Open dependencies carried into the testing specification.
+7. Verification results.
+8. Any contradictions discovered.
+
+STOP after documentation verification.
+
+Do not proceed to agent creation or implementation.

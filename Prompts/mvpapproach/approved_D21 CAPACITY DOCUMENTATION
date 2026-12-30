@@ -1,0 +1,71 @@
+ORDERFLOW — REVIEW APPROVED D21 CAPACITY DOCUMENTATION PACKAGE
+
+Architect approvals:
+1. Option C: per-warehouse, per-UTC-day capacity counter with
+   atomic conditional update.
+2. H2 amendment: assignment persistence and capacity claiming
+   inside confirmation and ON_HOLD recovery transactions.
+3. Capacity exhaustion: try eligible alternatives in D20 order;
+   use NO_WAREHOUSE_CAPACITY only when no eligible candidate
+   has capacity.
+4. Acquire multiple capacity-counter locks in ascending
+   warehouse_id order.
+5. Cancellation/reassignment capacity release and reconciliation
+   remain unresolved.
+
+Review the proposed documentation package provided in this
+conversation against the CURRENT repository files.
+
+Inspect:
+- docs/architecture-decisions.md
+- specs/order_lifecycle_spec.md
+- specs/warehouse_routing_spec.md
+- specs/inventory_spec.md
+- specs/validation_spec.md, only where needed to verify H3
+
+Do not edit or create any file.
+Do not run formatters or autofix tools.
+Do not implement code, tests or migrations.
+Do not execute Harness agents or skills.
+Do not run Git commands or change branches.
+
+Review requirements:
+
+1. Verify the exact current H2 and H3 wording and transaction
+   boundaries.
+
+2. Verify ON_HOLD recovery and D35 behavior.
+
+3. Check that the proposed capacity-lock ordering is compatible
+   with D10 inventory locking.
+
+4. Analyse multiple candidate warehouse locking and inventory
+   locking for deadlock risks.
+
+5. Ensure a failed stock recheck cannot commit a capacity
+   increment or assignment.
+
+6. Ensure a capacity failure at one candidate does not produce
+   NO_WAREHOUSE_CAPACITY while another eligible candidate
+   remains available.
+
+7. Ensure the append-only assignment ledger remains authoritative
+   and the counter remains a projection.
+
+8. Preserve cancellation/reassignment capacity release and
+   reconciliation as unresolved.
+
+9. Preserve D1-D36 original decision text. Do not create D37.
+   Do not change the unresolved count.
+
+10. Identify exact target sections and propose final replacement
+    wording, including any corrections required to this package.
+
+Return:
+- Current wording and exact section references.
+- Conflicts or gaps in the proposed package.
+- Final corrected proposed text for each affected file.
+- Any additional decisions genuinely required.
+- Explicit confirmation that no files were modified.
+
+Stop for architect review.

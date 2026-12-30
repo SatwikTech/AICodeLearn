@@ -1,0 +1,129 @@
+ARCHITECT INSTRUCTION — D21 FOLLOW-UP AND D10 CONSISTENCY REVIEW
+
+The architect has approved the following additional clarification:
+
+PRELIMINARY STOCK FINDINGS ARE ADVISORY ONLY
+
+- Preliminary validation and routing may identify insufficient stock.
+- Such findings must not independently trigger the final H3 ON_HOLD outcome.
+- The authoritative stock decision is made exclusively during confirmation or ON_HOLD recovery, after inventory rows are locked and stock is rechecked.
+- If the authoritative recheck finds insufficient stock, preserve the approved H3 behavior:
+  - No inventory deduction.
+  - No committed capacity claim.
+  - No committed assignment.
+  - Order remains ON_HOLD with INSUFFICIENT_STOCK.
+- This is a clarification to existing decisions, not D37.
+
+TASK
+
+Continue the documentation consistency review for the remaining gaps identified after the D21 capacity concurrency approval.
+
+PHASE 1 — INSPECT
+
+Read the current versions of:
+
+- docs/architecture-decisions.md
+- specs/order_lifecycle_spec.md
+- specs/warehouse_routing_spec.md
+- specs/inventory_spec.md
+- specs/validation_spec.md
+
+Inspect the relevant sections and references, including:
+
+1. Validation Section 7.1, step 4.
+2. Routing Section 8.2, especially the first row.
+3. Warehouse routing requirement WR-10.
+4. The routing history and advisory-capacity wording.
+5. The lifecycle transition behavior when normal confirmation cannot claim capacity.
+6. Architecture decision register Section 7 items 21, 34 and 42.
+
+PHASE 2 — APPLY THE ALREADY APPROVED STOCK CLARIFICATION
+
+Update specs/validation_spec.md to make clear that preliminary insufficient-stock findings are advisory only.
+
+Ensure the wording agrees with:
+- The approved Option A freshness baseline.
+- H2 and H3 confirmation behavior.
+- D35 ON_HOLD recovery.
+- The D21 capacity claim and savepoint behavior.
+
+Do not change the authoritative H3 stock-recheck behavior.
+
+PHASE 3 — ANALYZE THE REMAINING ITEMS
+
+A. ADVISORY CAPACITY OUTCOMES
+
+Evaluate whether preliminary routing may record an advisory capacity finding without treating it as the authoritative NO_WAREHOUSE_CAPACITY outcome.
+
+My proposed policy is:
+- Preliminary capacity findings may be recorded as advisory routing information.
+- They must not independently determine the final lifecycle outcome.
+- NO_WAREHOUSE_CAPACITY is determined only after transactional capacity claims have been attempted against eligible candidates.
+- Preserve the approved D20 candidate ordering and D21 locking rules.
+
+Do not implement this policy in documentation until you identify any conflict and present the exact proposed wording for approval.
+
+B. NORMAL CONFIRMATION CAPACITY EXHAUSTION
+
+Evaluate the normal confirmation outcome when no eligible warehouse can claim capacity.
+
+My proposed interpretation is:
+- The order transitions from CREATED to ON_HOLD.
+- The reason code is NO_WAREHOUSE_CAPACITY.
+- The outcome, lifecycle history and required audit record are committed atomically.
+- No inventory deduction or assignment is committed.
+- Technical failure rolls back the entire transaction.
+
+Check this against the existing lifecycle transition table, H2/H3 behavior, D24, D35 and D36.
+
+Present the exact proposed wording for approval before editing if any ambiguity remains.
+
+C. MISSING CAPACITY-COUNTER ROW CREATION
+
+Treat the exact mechanism for safely creating missing warehouse/day counter rows as an implementation design detail.
+
+Do not invent a new architectural decision or specify unapproved SQL, schema, migration or implementation details.
+
+Retain the requirement that rows must be safely created before the approved ascending warehouse_id lock acquisition.
+
+D. STALE D10 REGISTER ITEMS
+
+Inspect Section 7 items 21, 34 and 42.
+
+Compare their exact wording with the previously approved D10 clarification:
+- Every lifecycle transition acquires the order-row lock.
+- The authoritative order state is re-read after acquiring that lock.
+- The order-row lock is acquired before capacity-counter and inventory locks.
+- Inventory locks retain the approved ascending warehouse_id and product_id ordering.
+- The order-row lock is held until transaction commit or rollback.
+- Bounded waiting applies; exact timeout remains a technical configuration detail.
+- ON_HOLD cancellation versus recovery is serialized by lock acquisition and authoritative state revalidation.
+
+Identify which portions of items 21, 34 and 42 are stale or already resolved.
+
+Present a precise cleanup proposal. Do not silently remove or close unrelated unresolved concerns.
+
+PHASE 4 — REPORT BEFORE MAKING OTHER CHANGES
+
+Provide:
+
+1. Exact proposed changes to specs/validation_spec.md.
+2. Your analysis and proposed wording for advisory capacity findings.
+3. Your analysis and proposed wording for normal confirmation capacity exhaustion.
+4. Your assessment of the missing counter-row creation requirement.
+5. Exact proposed corrections to register items 21, 34 and 42.
+6. Any conflicts with existing approved decisions.
+7. The expected unresolved-decision count after each proposed change.
+
+STOP after this report.
+
+Do not modify files other than the already-authorized validation-spec update.
+Do not modify the register yet.
+Do not create D37.
+Do not renumber D1-D36.
+Do not change the unresolved-decision count without explaining the exact basis.
+Do not implement production code, tests or migrations.
+Do not run Harness.
+Do not stage, commit, push, merge, switch branches or create a PR.
+
+Wait for the architect's explicit approval before applying the remaining proposed changes.

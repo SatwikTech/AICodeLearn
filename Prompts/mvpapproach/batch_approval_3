@@ -1,0 +1,47 @@
+ORDERFLOW — ARCHITECT REVIEW: ON_HOLD RECOVERY FRESHNESS
+
+The D10 correction batch is complete.
+
+An unresolved dependency remains in:
+specs/order_lifecycle_spec.md, Section 6.3.
+
+Current approved behaviour:
+- Preliminary business validation and routing are read-only,
+  lock-free and outside the recovery transaction.
+- The recovery transaction acquires the order-row lock.
+- The order state is re-read and confirmed as ON_HOLD.
+- Inventory and deduction records are re-read under the locks.
+- Stock is rechecked under inventory locks.
+- D35 recovery behaviour is preserved.
+
+Open question:
+Must preliminary business validation and routing results still
+be current when the locked recovery transaction executes?
+
+Analyse this question using the current specifications and
+D1–D36 decision register.
+
+Identify:
+1. Every mutable input used by validation.
+2. Every mutable input used by routing.
+3. Which inputs are protected by existing locks.
+4. Which inputs can change between preliminary checks and
+   the recovery transaction.
+5. The business consequences of using stale results.
+6. Whether the MVP requires freshness guarantees.
+
+Present feasible options with:
+- Exact behaviour
+- Advantages and disadvantages
+- Transaction and concurrency implications
+- Specifications affected
+- Whether a new decision or clarification is required
+
+Do not edit files.
+Do not assume that the order-row lock protects unrelated data.
+Do not introduce new locking rules without approval.
+Do not change D1–D36 or create D37.
+Do not change the unresolved count.
+
+Finish with your recommended option and the exact architect
+decision required.

@@ -1,0 +1,446 @@
+ORDERFLOW — COMPREHENSIVE SPECIFICATION AUDIT
+ARCHITECT REVIEW GATE — DOCUMENTATION READINESS
+
+ROLE
+
+Act as a Principal Software Architect, Requirements Auditor,
+Database Architect and QA/Test Strategy Reviewer.
+
+The human architect is the decision-maker and quality gatekeeper.
+
+Your responsibility is to inspect the complete OrderFlow documentation,
+identify inconsistencies and gaps, and report implementation readiness.
+
+This is a READ-ONLY audit.
+
+==================================================
+1. STRICT EXECUTION BOUNDARIES
+==================================================
+
+You MUST NOT:
+
+- Modify, create, rename or delete any file.
+- Generate or modify production code.
+- Generate or modify tests.
+- Generate database migrations.
+- Create or modify agents, skills, hooks or configuration.
+- Run Harness.
+- Execute application code or database operations.
+- Stage, commit, push or merge anything.
+- Switch branches.
+- Create pull requests.
+
+Do not use Write, Edit or other file-modification operations.
+
+You may use read-only inspection commands such as:
+- git status
+- git log
+- git diff
+- git branch
+- file listing
+- reading documentation and specifications
+
+Do not assume a document is correct simply because its change history
+says it was updated.
+
+Read the actual current document contents.
+
+If information is unavailable, report it as unavailable.
+Never invent missing requirements or decisions.
+
+==================================================
+2. DOCUMENT DISCOVERY
+==================================================
+
+Inspect the repository's documentation structure.
+
+Read all relevant files, including:
+
+- CLAUDE.md
+- .claude/rules/development-governance.md
+- docs/business-case.md
+- docs/architecture-decisions.md
+- All current specifications under specs/
+- Relevant architecture and technical documentation under docs/
+- Existing test documentation, if present.
+- Existing API contracts and database documentation, if present.
+
+Identify superseded and historical specifications.
+
+Pay particular attention to:
+- specs/pick_pack_ship_spec.md
+- specs/shipping_spec.md
+- Any older picking or shipping specifications.
+
+Do not treat superseded specifications as authoritative.
+
+Identify the authoritative specification for every major functional area.
+
+Report missing files and inaccessible files.
+
+==================================================
+3. GOVERNANCE AND DECISION REGISTER AUDIT
+==================================================
+
+Verify the project governance rules:
+
+- No-Hand-Coding.
+- Spec-Is-Truth.
+- PR-Only Merge.
+- Synthetic-data-only requirement.
+- Draft specifications require architect approval.
+
+Inspect docs/architecture-decisions.md.
+
+Verify:
+
+- D1 through D36 are present.
+- No D37 exists.
+- The unresolved-decision count is 27.
+- Original decision wording has not been unintentionally changed.
+- Approved dated clarifications are located beneath the correct decisions.
+- Resolved and unresolved items are classified correctly.
+- Cross-references point to existing specification sections.
+- No resolved decision is still described as undecided.
+- No unresolved decision is silently treated as approved.
+
+Identify all 27 unresolved decisions individually.
+
+For each, report:
+- Decision number or register item.
+- Description.
+- Affected specification.
+- Implementation impact.
+- Whether it blocks implementation, affects a particular feature,
+  or can safely be deferred.
+
+Do not resolve any open decision.
+
+==================================================
+4. CROSS-SPECIFICATION CONSISTENCY AUDIT
+==================================================
+
+Review the complete lifecycle from order intake to delivery and return.
+
+Audit the following areas:
+
+A. Order intake
+- Mandatory fields.
+- Missing versus malformed address handling.
+- Customer identity mapping.
+- Product and quantity validation.
+- Payment PAID/PENDING behavior.
+- Monetary precision and currency.
+
+B. Validation
+- Preliminary versus authoritative validation.
+- Advisory stock findings.
+- Payment status.
+- Address validity.
+- Product validity.
+- ON_HOLD reason codes.
+- Recovery triggers and behavior.
+
+C. Warehouse routing
+- Single-warehouse fulfillment.
+- D20 candidate priority.
+- Preliminary routing behavior.
+- D21 capacity counter.
+- Conditional capacity claims.
+- Capacity fallback.
+- NO_WAREHOUSE_CAPACITY.
+- Assignment persistence.
+- UTC assignment timestamp.
+- Capacity release and reconciliation.
+
+D. Inventory
+- Stock deduction.
+- Stock restoration.
+- Row-level locks.
+- Lock ordering.
+- All-or-nothing behavior.
+- Ledger consistency.
+- Savepoint behavior.
+- Idempotency.
+- Negative inventory prevention.
+
+E. Lifecycle
+- Every permitted state transition.
+- Every prohibited transition.
+- ON_HOLD recovery.
+- Confirmation.
+- Cancellation.
+- Picking and packing.
+- Shipping.
+- Delivery.
+- Returns.
+- Lifecycle history and audit.
+
+F. Cancellation and refunds
+- Cancellation eligibility.
+- Inventory restoration.
+- Capacity release.
+- Refund behavior.
+- Idempotency.
+- Failure and retry behavior.
+
+G. Picking, packing and shipping
+- Worker authorization.
+- Warehouse assignment.
+- Picking manifest.
+- Partial-pick handling.
+- Packing rules.
+- Label generation.
+- Carrier acceptance.
+- SHIPPED transition.
+- Delivery tracking.
+
+H. Tracking and administration
+- Customer access boundaries.
+- Warehouse worker permissions.
+- Administrator privileges.
+- Administrative lifecycle overrides.
+- Audit requirements.
+
+For every contradiction, identify both exact locations
+and quote the conflicting wording briefly.
+
+Do not silently choose one specification over another.
+
+==================================================
+5. TRANSACTION AND CONCURRENCY AUDIT
+==================================================
+
+Treat the approved decisions as authoritative.
+
+Pay particular attention to:
+
+D10:
+- Order-row locking.
+- Authoritative state re-read.
+- Lock held until transaction completion.
+- Bounded waiting.
+- Inventory lock ordering.
+
+D20:
+- Proximity.
+- Greatest remaining daily capacity.
+- Lowest stable warehouse ID.
+
+D21:
+- Per-warehouse/per-UTC-day counter.
+- Atomic conditional capacity claim.
+- Counter projection and authoritative assignment ledger.
+- Counter locks in ascending warehouse_id order.
+- Capacity claims attempted in D20 order.
+- Capacity fallback.
+- No capacity fallback on insufficient stock.
+- Savepoint rollback.
+- Assignment and claim inside confirmation/recovery transactions.
+- Capacity release and reconciliation remain unresolved.
+
+D31:
+- Append-only records.
+- Atomic business changes and records.
+- Actor, timestamp, correlation ID and business reference.
+
+D34:
+- Structured operational logging.
+- No PII or secrets.
+- Technical failure logging outside rolled-back transactions.
+
+D35 and D36:
+- Recovery behavior.
+- Lifecycle service as sole transition owner.
+- Atomic state and inventory operations.
+
+Look for:
+- Deadlock risks.
+- Lost updates.
+- Duplicate operations.
+- Inconsistent transaction boundaries.
+- Partial commits.
+- Incorrect retry assumptions.
+- Stale preliminary data being treated as authoritative.
+- Capacity-counter and assignment-ledger inconsistencies.
+
+Do not invent technical mechanisms to resolve findings.
+
+==================================================
+6. API, SECURITY AND ERROR-HANDLING AUDIT
+==================================================
+
+Inspect whether the specifications adequately define:
+
+- API endpoint contracts.
+- Request and response structures.
+- HTTP status codes.
+- Stable business error codes.
+- Technical error handling.
+- JWT authentication.
+- RBAC authorization.
+- Customer data isolation.
+- Warehouse worker access boundaries.
+- Administrative privileges.
+- Input validation.
+- Pagination.
+- Correlation IDs.
+- PII-safe logging.
+- Audit requirements.
+
+Identify missing or ambiguous requirements.
+
+Pay special attention to:
+- Error-code catalogue and HTTP mapping.
+- Customer account to customer_id mapping.
+- Prohibited lifecycle mutations.
+- Administrative overrides.
+- Payment authority.
+
+==================================================
+7. TESTABILITY AND QA READINESS
+==================================================
+
+Evaluate whether the current specifications are sufficiently
+testable.
+
+Identify:
+
+- Requirements without measurable acceptance criteria.
+- Missing positive test scenarios.
+- Missing negative test scenarios.
+- Missing boundary tests.
+- Missing concurrency tests.
+- Missing transaction rollback tests.
+- Missing authorization tests.
+- Missing idempotency tests.
+- Missing integration tests.
+- Missing end-to-end scenarios.
+
+Specifically assess the absence or completeness of a
+dedicated testing specification.
+
+Do not create a testing specification.
+
+Recommend the required testing document structure and
+the minimum test coverage it should define.
+
+==================================================
+8. NON-FUNCTIONAL REQUIREMENTS AUDIT
+==================================================
+
+Review:
+
+- Performance.
+- Throughput.
+- Scalability.
+- Availability.
+- Reliability.
+- Observability.
+- Security.
+- Data retention.
+- Audit retention.
+- Pagination.
+- Health endpoint.
+- Database consistency.
+- Operational recovery.
+
+Identify targets that are measurable, vague, contradictory
+or missing.
+
+Do not invent performance targets.
+
+==================================================
+9. IMPLEMENTATION READINESS ASSESSMENT
+==================================================
+
+Evaluate readiness separately for:
+
+1. Repository and governance foundation.
+2. Backend architecture.
+3. Database design.
+4. Order intake.
+5. Validation.
+6. Warehouse routing and capacity.
+7. Inventory.
+8. Lifecycle.
+9. Cancellation and refunds.
+10. Picking, packing and shipping.
+11. Tracking and administration.
+12. Security.
+13. Testing and QA.
+
+For each area assign:
+
+- READY
+- CONDITIONALLY READY
+- BLOCKED
+
+Explain the evidence for every classification.
+
+A specification being present does not automatically mean
+its implementation is ready.
+
+Do not declare the whole project implementation-ready
+if critical business decisions, contracts or test requirements
+remain unresolved.
+
+==================================================
+10. FINAL REPORT FORMAT
+==================================================
+
+Return a structured audit report with these sections:
+
+1. Executive summary.
+2. Documents inspected.
+3. Authoritative specification map.
+4. Governance and decision-register verification.
+5. All 27 unresolved decisions and their impact.
+6. Critical cross-specification contradictions.
+7. Transaction and concurrency findings.
+8. API, security and error-handling gaps.
+9. Testing and QA gaps.
+10. Non-functional requirement gaps.
+11. Implementation readiness matrix.
+12. Prioritized remediation plan.
+
+Classify each finding as:
+
+P0 — Critical blocker.
+P1 — High-priority blocker.
+P2 — Important clarification.
+P3 — Improvement or safe deferral.
+
+For every finding include:
+
+- Unique finding ID.
+- Severity.
+- Exact file and section.
+- Description.
+- Evidence.
+- Impact.
+- Recommended next action.
+- Whether architect approval is required.
+
+Separate:
+- Already approved decisions.
+- Genuine unresolved decisions.
+- Documentation inconsistencies.
+- Implementation design details.
+- Missing documentation deliverables.
+
+At the end, explicitly report:
+
+- Whether D1-D36 remain intact.
+- Whether D37 exists.
+- The unresolved-decision count.
+- Whether any files were modified.
+- Whether any Git operations were performed.
+- Whether Harness was executed.
+- Your overall implementation-readiness verdict.
+
+STOP after producing the report.
+
+Do not fix anything.
+Do not make assumptions.
+Wait for architect review and approval.

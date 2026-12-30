@@ -1,0 +1,32 @@
+ORDERFLOW — ARCHITECT REVIEW: D21 CAPACITY CONCURRENCY
+
+Investigate the unresolved capacity concurrency issue.
+
+Inspect:
+- docs/architecture-decisions.md, D21 and Section 6 item 12
+- specs/warehouse_routing_spec.md, Sections 5, 7, 11 and 18
+- specs/order_lifecycle_spec.md, Sections 6.3 and 11
+- Relevant inventory and cancellation transaction rules.
+
+Determine how concurrent order assignments can exceed a
+warehouse's daily capacity.
+
+Analyse feasible MVP approaches, including:
+- Accepting capacity over-assignment as an explicit limitation.
+- Atomic capacity reservation or assignment.
+- Warehouse-level or capacity-row locking.
+- Other approaches supported by the current architecture.
+
+For each option explain:
+- Correctness guarantees.
+- Transaction boundaries.
+- Lock ordering and deadlock implications.
+- Impact on initial confirmation and ON_HOLD recovery.
+- Specification and decision-register changes.
+- Implementation complexity.
+
+Do not edit files.
+Do not decide on my behalf.
+Do not change D1-D36 or create D37.
+
+Recommend an option and state the exact architect decision required.

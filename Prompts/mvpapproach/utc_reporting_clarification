@@ -1,0 +1,51 @@
+Apply the architect-approved UTC reporting clarification to
+OrderFlow documentation.
+
+APPROVED SCOPE
+
+Use UTC calendar days for:
+1. Daily SLA reporting.
+2. Daily throughput reporting.
+3. Daily order-volume reporting.
+4. Daily warehouse-capacity reporting (already approved).
+
+UTC reporting day:
+00:00:00 UTC through immediately before 00:00:00 UTC
+on the following calendar day.
+
+SLA calculation:
+Calculate SLA duration from actual UTC timestamps and elapsed
+time. Do not round or truncate SLA duration to calendar-day
+boundaries. Use UTC calendar days only for reporting attribution
+and grouping.
+
+BOUNDARIES
+- Do not automatically define every dashboard date filter or
+  reporting period.
+- Do not introduce viewer-local or warehouse-local timezone
+  rules.
+- Preserve the existing D21 and D23 decisions.
+- Record this as an approved clarification to existing decisions.
+- Do not create D37.
+
+TASKS
+1. Inspect all existing dashboard reporting definitions.
+2. Record the approved clarification in the decision register.
+3. Update relevant admin_dashboard_spec.md and app_spec.md
+   requirements.
+4. Resolve only the reporting questions covered by this approval.
+5. Preserve remaining open reporting-period questions.
+6. Update cross-references, versions and histories.
+7. Recalculate Section 6's unresolved count.
+8. Keep all specifications Draft — Pending Human Review and
+   Approval.
+
+CONSTRAINTS
+Documentation only. No code, tests, migrations, agent changes,
+or Git operations. Do not change D1–D36 decision text.
+Do not resolve unrelated open items.
+
+REPORT
+List files and sections changed, exact approved wording,
+resolved and remaining questions, updated unresolved count,
+and confirmation that no D37 was created.

@@ -1,0 +1,28 @@
+Apply the architect-approved correction to the two remaining general
+retry-safety claims in specs/validation_spec.md:
+
+1. Line 543, D17 error-code table row.
+2. Section 14, item 10, line 587.
+
+Replace unsupported general retryability claims with wording that:
+- Records the failure as a technical failure with a safe error code.
+- States that retry behaviour, including limits, backoff and retry
+  idempotency, remains subject to the existing unresolved decisions.
+- Does not prohibit retries.
+
+Preserve the existing requirement that retries must not create duplicate
+business outcomes or duplicate history records. Do not claim that this
+requirement is already implemented or that idempotency is resolved.
+
+Update the validation specification version to 1.8 and add a
+2026-12-30 change-history entry.
+
+Do not modify any other files.
+Do not change D1-D36 or create D37.
+Do not change the unresolved count.
+Keep the specification Draft.
+Do not stage, commit, push, merge or switch branches.
+Do not execute Harness components.
+
+Return exact before-and-after wording, version/history changes and
+confirmation that confirmation and restoration idempotency remain open.

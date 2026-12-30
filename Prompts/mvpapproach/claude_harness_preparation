@@ -1,0 +1,126 @@
+We are preparing to integrate Claude Harness Engine into the
+OrderFlow documentation review and Git commit workflow.
+
+Perform an INSPECTION-ONLY assessment.
+
+Do not modify files or repository state.
+
+PART 1 — GIT INSPECTION
+
+Inspect and report:
+
+1. Repository root and current branch.
+2. Full output of git status --short.
+3. Modified tracked files.
+4. Untracked files.
+5. Staged files.
+6. Latest five commits.
+7. Whether the six recently updated documentation files
+   are modified and whether unrelated changes exist.
+8. Existing branches and documentation-related merge requests,
+   if accessible without changing repository state.
+
+Do not stage, commit, push, pull, merge, reset, stash,
+checkout or switch branches.
+
+PART 2 — HARNESS INSTALLATION
+
+Inspect the installed Claude Harness Engine plugin.
+
+Known launch command:
+
+claude --plugin-dir "C:\CaludeTools\claude_harness_eng_v1\.claude"
+
+Verify the actual directory and plugin manifest.
+
+Inspect:
+
+- Plugin commands and slash commands.
+- Available agents.
+- Available skills.
+- Hooks and their behaviour.
+- Any automatic file modifications.
+- Any automatic Git operations.
+- Review and validation capabilities.
+
+Classify relevant capabilities:
+
+A. Safe for read-only documentation review.
+B. Safe only with explicit scope and restrictions.
+C. Unsafe or unsuitable for the current OrderFlow stage.
+
+Do not execute scaffold, generation, implementation,
+build or automatic workflow commands.
+
+Do not execute any agent or hook that could modify files.
+
+PART 3 — ORDERFLOW GOVERNANCE
+
+Inspect:
+
+- CLAUDE.md
+- .claude/rules/development-governance.md
+- docs/architecture-decisions.md
+
+Preserve:
+
+- No-Hand-Coding.
+- Spec-Is-Truth.
+- PR-Only Merge.
+- Synthetic-Data only.
+- Human architect approval.
+- No implementation before specification approval.
+- No direct commits to protected main.
+
+PART 4 — RECENT DOCUMENTATION CHANGES
+
+Inspect the changes to:
+
+- docs/architecture-decisions.md
+- specs/order_lifecycle_spec.md
+- specs/inventory_spec.md
+- specs/cancellation_spec.md
+- specs/app_spec.md
+- specs/pick_pack_ship_spec.md
+- specs/validation_spec.md
+
+The approved D10 clarification must preserve:
+
+- Order-row SELECT ... FOR UPDATE before inventory locks.
+- State revalidation under the order-row lock.
+- Existing D10 inventory lock ordering.
+- Lock held until commit or rollback.
+- Bounded waiting; numerical timeout deferred.
+- D24 cancellation eligibility.
+- D35 recovery behaviour.
+- D36 transaction ownership.
+
+Check that validation and routing preliminary reads have not
+incorrectly been made subject to lifecycle transition locking.
+
+Do not modify any documentation.
+
+PART 5 — RECOMMENDATION
+
+Report:
+
+1. Current Git readiness.
+2. Exact files that appear ready for documentation review.
+3. Any unrelated or potentially unapproved changes.
+4. Safest Harness review command, agent or skill to use.
+5. Exact invocation syntax, if verified.
+6. Any restrictions needed to prevent modifications.
+7. Recommended next steps before committing.
+
+STRICT RESTRICTIONS:
+
+- Inspection only.
+- No file modifications.
+- No Git state changes.
+- No plugin configuration changes.
+- No architectural decisions.
+- No code generation.
+- No tests, migrations or implementation.
+- No commit, push or merge.
+
+Clearly distinguish verified findings from assumptions.

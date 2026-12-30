@@ -1,0 +1,31 @@
+Make one narrowly scoped documentation correction in:
+
+docs/architecture-decisions.md
+
+Objective:
+Update Section 7, item 2 so it accurately reflects the approved D27 preliminary-stock clarification.
+
+Required wording/meaning:
+- Preliminary stock findings are advisory only.
+- A preliminary INSUFFICIENT_STOCK finding must not independently move an order from CREATED to ON_HOLD or terminate processing.
+- The order continues through normal processing, including routing and the confirmation attempt.
+- The authoritative stock decision occurs during confirmation or ON_HOLD recovery, after the order-row and inventory-row locks are acquired and stock is rechecked.
+- If the authoritative recheck finds insufficient stock, apply the already-approved H3 behavior.
+- Other business validation failures retain their existing ON_HOLD behavior.
+
+Constraints:
+1. Do not change D27's original decision text.
+2. Record this as a dated clarification beneath the relevant existing decision, not as D37.
+3. Do not change the unresolved-decision count (27 Remaining).
+4. Do not modify any other specification or document.
+5. Do not modify Section 6 or renumber any unresolved items.
+6. Do not run Harness or create agents/skills.
+7. Do not perform Git operations.
+8. Keep the document Draft.
+
+After editing, report:
+- Exact section and wording changed.
+- Version change.
+- Confirmation that D1-D36 remain intact and no D37 was created.
+- Confirmation that the unresolved count remains 27.
+- Any remaining contradictory wording found in the edited section.

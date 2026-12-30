@@ -1,0 +1,130 @@
+We are preparing the OrderFlow documentation for review and eventual
+Git commits.
+
+The current branch is:
+docs/additional-application-specifications
+
+The working tree contains 14 uncommitted items:
+4 modified tracked files and 10 untracked files.
+
+Perform a COMPLETE DOCUMENTATION CHANGE AUDIT.
+
+This is inspection and analysis only.
+
+PART 1 — INSPECT ALL 14 ITEMS
+
+Modified tracked files:
+- docs/business-case.md
+- specs/app_spec.md
+- specs/order_intake_spec.md
+- specs/validation_spec.md
+
+Untracked files:
+- docs/architecture-decisions.md
+- specs/admin_dashboard_spec.md
+- specs/cancellation_spec.md
+- specs/inventory_spec.md
+- specs/order_lifecycle_spec.md
+- specs/order_tracking_spec.md
+- specs/pick_pack_ship_spec.md
+- specs/picking_spec.md
+- specs/shipping_spec.md
+- specs/warehouse_routing_spec.md
+
+Inspect the complete contents of every file.
+
+For tracked files, inspect the diff against HEAD.
+For untracked files, inspect the complete contents.
+
+PART 2 — CLASSIFY EACH FILE
+
+For every file, report:
+
+1. Purpose.
+2. Whether it is required for the current OrderFlow MVP documentation.
+3. Whether it is authoritative, supporting, historical or superseded.
+4. Which approved decisions and requirements it documents.
+5. Whether its changes are consistent with CLAUDE.md,
+   development-governance.md and architecture-decisions.md.
+6. Whether it contains unresolved decisions or unapproved wording.
+7. Whether it should be included in a documentation commit.
+
+Pay particular attention to:
+- The AC-02 and business rule 5 changes in business-case.md.
+- The shipping-address and header changes in order_intake_spec.md.
+- The relationship between pick_pack_ship_spec.md and the older
+  picking_spec.md and shipping_spec.md.
+- Whether all specifications are correctly marked Draft.
+- Whether app_spec.md correctly identifies authoritative specifications.
+- Whether the decision register and specifications agree.
+
+PART 3 — CROSS-SPECIFICATION CONSISTENCY
+
+Check the complete specification set against D1-D36.
+
+Do not reopen approved decisions.
+
+Identify:
+- Contradictions.
+- Stale references.
+- Missing specification coverage.
+- Duplicate or superseded requirements.
+- Unresolved questions that must remain open.
+- Any accidental implementation authorization.
+
+Verify the approved D10 clarification and its consistency across
+all affected specifications.
+
+Do not create D37 or alter D1-D36.
+
+PART 4 — PROPOSED COMMIT GROUPS
+
+Recommend logical documentation-only commit groups.
+
+For each proposed group, list:
+- Exact files.
+- Why they belong together.
+- Whether they are ready for review.
+- Any approval still required.
+- Suggested commit message.
+
+Do not assume every file must be included in one commit.
+
+PART 5 — HARNESS READINESS
+
+Do not execute the Harness plugin or any Harness agent.
+
+Identify the minimum changes needed to make Harness safe for
+OrderFlow, considering:
+- Git commit/push/merge permissions.
+- Agent Write/Edit/Bash permissions.
+- Hooks and automatic formatting.
+- scope-directory.js behaviour.
+- External commit-commands plugin.
+- OrderFlow's PR-only governance.
+
+Recommend a safe review-only configuration, but do not modify it.
+
+STRICT RESTRICTIONS
+
+- No file modifications.
+- No staging.
+- No commit.
+- No push or merge.
+- No branch switching.
+- No plugin configuration changes.
+- No Harness commands or agents.
+- No implementation.
+- No architectural decisions.
+
+FINAL REPORT
+
+Provide:
+1. Complete 14-file classification table.
+2. Cross-specification consistency findings.
+3. Proposed commit groups.
+4. Files requiring human approval.
+5. Harness safety remediation plan.
+6. Recommended next action.
+
+Clearly distinguish verified facts from recommendations.

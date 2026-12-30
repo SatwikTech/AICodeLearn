@@ -1,0 +1,52 @@
+I approve the following architect clarifications for the D10
+concurrency correction batch.
+
+A — ON_HOLD recovery:
+Approve Option A1.
+
+Preliminary business validation and routing remain read-only
+and outside the confirmation transaction, consistent with H2.
+
+Inside the recovery confirmation transaction:
+- Acquire the order-row lock first.
+- Re-read and validate the authoritative order state.
+- Confirm that the order remains ON_HOLD.
+- Re-read the relevant inventory/deduction records.
+- Acquire inventory locks in the existing D10 order.
+- Recheck stock under those locks.
+- Apply the existing D35 recovery outcome.
+
+Do not introduce locks into preliminary validation or routing.
+Do not claim the order-row lock protects unrelated mutable data.
+Flag any unresolved freshness dependency rather than inventing
+a new rule.
+
+B — D24 concurrency clarification:
+Approve a targeted update to the D24 unresolved-details wording
+and affected decision-register references.
+
+Record that ON_HOLD cancellation versus recovery concurrency
+is resolved by order-row lock acquisition order and revalidation
+against the authoritative current state.
+
+Preserve the existing D24 cancellation eligibility matrix.
+Do not imply that other unresolved cancellation details
+are resolved.
+
+Execution scope:
+1. Apply specification corrections 1–5 as one batch.
+2. Apply the approved D24/register clarification as a separate
+   register update.
+3. Apply optional explicitness improvements only if they are
+   necessary for consistency; report them separately.
+4. Update versions and change histories for every modified file.
+5. Preserve D1–D36. Do not create D37.
+6. Do not change retry/idempotency policy or shipping-label
+   retry requirements.
+7. Keep all specifications Draft.
+8. Do not stage, commit, push, merge, switch branches,
+   or execute Harness.
+
+Inspect current files before editing. If any proposed change
+conflicts with these approvals, stop and report it rather
+than improvising.

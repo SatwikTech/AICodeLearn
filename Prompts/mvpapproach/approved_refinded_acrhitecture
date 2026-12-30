@@ -1,0 +1,61 @@
+Prepare a refined architectural decision brief for Topic 3:
+Order-state concurrency control.
+
+Inspect the current repository files and approved decisions before
+preparing the brief.
+
+Preserve all approved decisions, particularly D10, D24, D31, D35
+and D36.
+
+The recommended approach to evaluate is pessimistic order-row locking
+using SELECT ... FOR UPDATE.
+
+Address these points explicitly:
+
+1. Every lifecycle transition must acquire the order-row lock before
+   reading and validating the current lifecycle state.
+
+2. The lifecycle service must revalidate the transition preconditions
+   after acquiring the lock.
+
+3. The order-row lock must be acquired before any inventory-row locks.
+
+4. Inventory locks must retain the existing D10 ordering:
+   warehouse_id ascending, then product_id ascending.
+
+5. The order-row lock must remain held until the encompassing
+   PostgreSQL transaction commits or rolls back.
+
+6. The locking rule must cover lifecycle transitions that do not
+   modify inventory.
+
+7. Address the race between ON_HOLD cancellation and D35 recovery.
+   Neither operation may proceed using a stale lifecycle state.
+
+8. Explain whether conflicting requests wait for the lock and then
+   revalidate, or fail immediately. Recommend one approach.
+
+9. Explain how transaction rollback preserves the previous valid
+   order state and associated append-only records.
+
+10. Identify any deadlock risks and how the proposed lock order
+    avoids them.
+
+OUTPUT:
+
+- Current approved position
+- Exact unresolved decision
+- Options and trade-offs
+- Recommended option
+- DRAFT — NOT APPROVED decision wording
+- Exact specification sections requiring updates
+- Any remaining dependencies
+
+Do not edit any files.
+Do not add or remove Section 6 entries.
+Do not create D37.
+Do not change D1-D36.
+Do not implement anything.
+Do not perform Git operations.
+
+This is a decision brief only, not approval to apply changes.

@@ -1,0 +1,27 @@
+I approve recording the Option A MVP freshness baseline in
+docs/architecture-decisions.md as a dated clarification.
+
+Scope:
+
+1. Record the architect approval dated 2026-12-30.
+2. Associate it with the existing relevant decision/clarification.
+   Prefer an annotation under the existing D10 clarification
+   if that is the correct architectural location.
+3. Preserve the original D10 and D1-D36 decision text.
+4. Do not create D37.
+5. State that preliminary validation and routing results are
+   advisory, with authoritative guarantees for order state
+   and inventory stock at lock time only.
+6. Explicitly preserve these unresolved matters:
+   - D21 capacity concurrency.
+   - Payment authority and payment-status freshness.
+   - Routing assignment write placement relative to H2.
+   - Freshness of other mutable validation/routing inputs.
+7. Do not describe these risks as accepted.
+8. Keep the unresolved decision count unchanged.
+9. Update the register version and change history.
+10. Do not modify any specification in this batch.
+
+After editing, verify the register and report the exact changes.
+
+Do not perform Git operations or execute Harness.

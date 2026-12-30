@@ -1,0 +1,59 @@
+ORDERFLOW — D21 CAPACITY CONCURRENCY DECISION PREPARATION
+
+Use the attached capacity-concurrency analysis as the starting
+point and inspect the current repository specifications.
+
+My preferred direction is Option C:
+a per-warehouse, per-UTC-day capacity counter with an atomic
+conditional update.
+
+Prepare a precise decision proposal covering:
+
+1. Capacity mechanism:
+   Explain the counter-row creation, atomic claim, capacity limit,
+   and consistency with the append-only assignment ledger.
+
+2. Assignment placement:
+   Analyse placing assignment persistence and capacity claiming
+   inside the confirmation and ON_HOLD recovery transactions.
+   Explicitly identify the required H2 amendment.
+
+3. Capacity exhaustion:
+   Define the possible outcomes when the preliminary routing
+   result becomes unavailable at the authoritative capacity claim.
+   Distinguish:
+   - Selected warehouse becomes full.
+   - Another eligible warehouse still has capacity.
+   - No eligible warehouse has capacity.
+
+4. Cancellation and reassignment:
+   Analyse whether capacity is released, when it is released,
+   and which UTC day receives the release.
+   Preserve D21 and existing reporting rules.
+
+5. Transaction and lock ordering:
+   Order row -> capacity row -> inventory rows.
+   Analyse cancellation, restoration, reassignment and deadlock
+   implications.
+
+6. Audit and ledger:
+   Identify the assignment event, counter projection changes,
+   audit records and transaction boundaries required.
+
+7. Decision register:
+   Recommend the correct location for tracking capacity
+   concurrency. Do not incorrectly use Section 6 item 12.
+
+Do not edit files.
+Do not implement code or migrations.
+Do not change D1-D36 or create D37.
+Do not change the unresolved count.
+
+Return:
+- Exact proposed decisions.
+- Any new decisions required.
+- Recommended wording for each.
+- A list of affected specifications.
+- Remaining unresolved questions.
+
+Stop for architect approval.

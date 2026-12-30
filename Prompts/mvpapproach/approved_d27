@@ -1,0 +1,54 @@
+ARCHITECT APPROVAL — D27 CAPACITY CLARIFICATION AND OL-25 RECOVERY STAGE
+
+I approve the following two targeted documentation updates.
+
+1. D27 CAPACITY CLARIFICATION
+
+Add a separate dated clarification beneath D27 in
+docs/architecture-decisions.md.
+
+Approved clarification:
+
+- Preliminary warehouse-capacity findings are advisory and transient.
+- They must not independently create a lifecycle outcome or move an order to ON_HOLD.
+- NO_WAREHOUSE_CAPACITY becomes authoritative only when transactional capacity claims have been attempted and no eligible candidate can claim capacity.
+- Preserve D20 routing priority and the approved D21 capacity-lock and claim mechanism.
+
+Keep the existing D27 original decision text unchanged.
+Do not combine this with or rewrite the existing stock clarification.
+Do not create D37.
+
+2. OL-25 RECOVERY STAGE
+
+Update OL-25 in specs/order_lifecycle_spec.md.
+
+For capacity exhaustion during ON_HOLD recovery, record:
+
+Failure stage: ON_HOLD_RECOVERY.
+
+The behavior is:
+- The order remains ON_HOLD.
+- The reason code is NO_WAREHOUSE_CAPACITY.
+- The updated lifecycle history and required database audit record are committed atomically in the recovery transaction.
+- No inventory deduction is committed.
+- No capacity claim or assignment is committed.
+- A technical/database failure rolls back the entire transaction, consistent with D34 and D36.
+
+Do not introduce a new lifecycle state or alter the approved D35 recovery behavior.
+
+3. GOVERNANCE AND VERIFICATION
+
+- Modify only the relevant D27 clarification and OL-25 wording.
+- Update document versions and change-history rows consistently.
+- Preserve D1-D36 original decision text.
+- Do not create D37.
+- Keep the unresolved-decision count at 27.
+- Preserve Draft status.
+- Do not change unrelated specifications or decisions.
+- Do not implement production code, tests or migrations.
+- Do not run Harness.
+- Do not perform Git operations.
+
+Verify the normal confirmation stage remains CONFIRMATION and recovery stage is ON_HOLD_RECOVERY.
+
+Report exact changes and verification results. Stop if either change conflicts with existing approved wording.

@@ -1,0 +1,29 @@
+Prepare OrderFlow Documentation Batch: D10 Concurrency Corrections.
+
+Inspect the current versions of:
+- specs/inventory_spec.md
+- specs/cancellation_spec.md
+- specs/order_lifecycle_spec.md
+- specs/pick_pack_ship_spec.md
+- specs/validation_spec.md
+- docs/architecture-decisions.md
+
+Identify every documentation correction required to consistently
+express the already-approved D10 order-row locking clarification.
+
+Distinguish lifecycle transitions from preliminary read-only
+validation and routing operations.
+
+Do not add locks to read-only operations.
+Preserve the order-lock-before-inventory-lock sequence.
+Preserve inventory locking order: warehouse_id ascending,
+then product_id ascending.
+
+Include the known no-deduction sequencing gaps in inventory
+Section 6.2 and cancellation Section 5.2.
+
+Do not change retry/idempotency policy or shipping-label retry
+requirements.
+
+Do not edit files yet. Return one consolidated correction plan,
+with exact locations, proposed wording, and scope boundaries.

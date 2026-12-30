@@ -1,0 +1,41 @@
+Apply the following architect-approved documentation correction.
+
+SCOPE A — General retry-safety claims
+
+1. specs/inventory_spec.md, line 395.
+2. specs/validation_spec.md, line 308.
+3. specs/warehouse_routing_spec.md, lines 344, 381, 478, 543 and 654.
+
+For each location:
+- Remove unsupported general claims that an operation is safely
+  retryable.
+- Replace them with wording that records the technical failure
+  and safe error code where applicable.
+- State that retry behaviour, limits, backoff and retry idempotency
+  remain subject to the relevant unresolved decisions.
+- Preserve the existing business outcomes and error classifications.
+- Do not prohibit retries.
+
+SCOPE B — Shipping-label retry requirements
+
+Do not change:
+- specs/pick_pack_ship_spec.md
+- specs/shipping_spec.md
+
+Report the shipping-label retry statements separately.
+They require operation-specific review, including duplicate-label
+handling and provider interaction.
+
+STRICT CONSTRAINTS:
+- Do not change D1-D36.
+- Do not create D37.
+- Do not change the decision register's unresolved count.
+- Do not resolve confirmation or restoration idempotency.
+- Keep all specifications Draft.
+- Update versions and change histories for modified specifications.
+- Do not modify unrelated files.
+- Do not stage, commit, push, merge or switch branches.
+- Do not execute Harness components.
+
+Return exact before-and-after wording, file versions, change-history
+entries, and a diff summary.

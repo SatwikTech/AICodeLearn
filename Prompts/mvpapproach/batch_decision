@@ -1,0 +1,118 @@
+You are acting as the OrderFlow architecture decision analyst.
+
+Prepare a focused architectural decision brief for the following five unresolved implementation blockers:
+
+1. Confirmation idempotency
+2. Cancellation inventory-restoration idempotency
+3. Order-state concurrency control
+4. Lifecycle-service-to-inventory invocation mechanism
+5. Failed-confirmation audit requirements
+
+IMPORTANT PROJECT GOVERNANCE:
+
+- The human architect is the sole decision-maker.
+- Do not make or imply architectural decisions on the human architect's behalf.
+- Do not modify any files.
+- Do not create or amend decision-register entries.
+- Do not create D37 or change D1-D36.
+- Do not implement code, tests, migrations, agents, hooks, or skills.
+- Do not perform Git operations.
+- Treat the existing specifications and approved decisions as authoritative.
+- Preserve all existing approved decisions and their exact meaning.
+- Specs remain Draft — Pending Human Review and Approval.
+
+FIRST: inspect the relevant project governance, architecture decisions,
+and specifications. At minimum, inspect:
+
+- CLAUDE.md
+- .claude/rules/development-governance.md
+- docs/architecture-decisions.md
+- specs/inventory_spec.md
+- specs/order_lifecycle_spec.md
+- specs/cancellation_spec.md
+- specs/validation_spec.md
+- specs/order_intake_spec.md
+- Any other specification directly relevant to these five blockers.
+
+Do not rely on assumptions where the repository contains relevant detail.
+
+FOR EACH OF THE FIVE TOPICS, PROVIDE:
+
+A. Current approved position
+- Cite the relevant decision IDs and specification sections.
+- Clearly distinguish approved requirements from unresolved details.
+
+B. Exact unresolved question
+- State precisely what the architect still needs to decide.
+- Do not reopen or contradict an already approved decision.
+
+C. Viable options
+- Present two or three realistic options where appropriate.
+- Explain how each option works.
+- Identify advantages, disadvantages, and implementation implications.
+
+D. Recommendation
+- Recommend the option that best preserves the existing architecture,
+  transaction boundaries, idempotency requirements, append-only records,
+  and MVP scope.
+- Explain the reasoning.
+- A recommendation is not an approval.
+
+E. Dependencies and interactions
+- Identify dependencies on the other four topics.
+- Identify any risk of inconsistency with D9, D10, D17, D24, D25,
+  D26, D31, D35, or D36.
+
+SPECIAL REQUIREMENTS:
+
+1. Confirmation idempotency:
+   Distinguish duplicate requests from repeated business attempts.
+   Explain how retries, concurrent requests, and already-confirmed orders
+   should be handled. Do not assume an idempotency-key design is approved.
+
+2. Cancellation restoration idempotency:
+   Preserve the approved rule that each restoration references the
+   original confirmation deduction and that the database uniqueness
+   constraint permits at most one restoration per original deduction.
+   Distinguish duplicate cancellation requests from duplicate restoration
+   ledger entries. Do not weaken D9 or the approved inventory rules.
+
+3. Order-state concurrency:
+   Evaluate how concurrent lifecycle operations are serialized or rejected.
+   Preserve D10 inventory locking order and D36 lifecycle-service ownership.
+   Do not assume that inventory row locks alone protect order-state changes.
+
+4. Lifecycle-to-inventory invocation:
+   Evaluate how the lifecycle service invokes inventory operations while
+   maintaining the approved single PostgreSQL transaction boundary.
+   Consider service-layer orchestration and other viable approaches.
+   Do not propose an asynchronous boundary that breaks D36 atomicity.
+
+5. Failed-confirmation audit:
+   Identify which failed outcomes require audit records and which technical
+   failures roll back the transaction.
+   Distinguish business outcomes such as insufficient stock from database
+   or infrastructure failures.
+   Preserve approved H2/H3 transaction behavior.
+
+OUTPUT FORMAT:
+
+Start with a concise executive summary.
+
+Then provide five numbered decision briefs. For each, include:
+- Current approved position
+- Unresolved question
+- Options and trade-offs
+- Recommendation
+- Dependencies
+- Exact proposed decision wording (clearly labelled DRAFT — NOT APPROVED)
+
+Finish with:
+- Cross-decision dependencies
+- Any contradictions or missing information discovered
+- A proposed approval sequence
+- A list of files that would need targeted updates after approval
+
+Do not edit files or apply any proposed wording.
+
+Keep the brief focused. Do not expand this into a general architecture review.

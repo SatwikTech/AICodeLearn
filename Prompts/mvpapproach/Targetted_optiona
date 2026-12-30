@@ -1,0 +1,51 @@
+Apply the architect-approved Option A clarification for technical-failure
+audit handling to the OrderFlow documentation.
+
+Approved policy:
+1. Successful business operations persist business changes, lifecycle
+   history, inventory ledger entries and required database audit records
+   atomically in the same transaction.
+2. When a technical failure causes the business transaction to roll back,
+   record the failure through structured operational logging outside the
+   failed transaction.
+3. Do not claim that a database audit record was committed when it was
+   rolled back.
+4. Do not introduce a separate durable audit transaction.
+5. Operational logging must comply with D34, including no PII or secrets.
+6. This is a clarification to existing decisions, not D37. Preserve all
+   original D1-D36 decision text.
+
+First inspect the exact relevant passages in:
+- docs/architecture-decisions.md
+- specs/inventory_spec.md, especially Section 9 and H3
+- specs/order_lifecycle_spec.md, especially Section 6.10 and H3
+- specs/cancellation_spec.md, where relevant
+- specs/app_spec.md, where relevant
+
+Then propose the smallest consistent documentation changes.
+
+Requirements:
+- Record the approval in the decision register beneath the relevant
+  existing decision, with an appropriate date and change-history entry.
+- Resolve the contradictory wording in inventory and lifecycle specifications.
+- Preserve atomic database audit records for successful operations.
+- Distinguish operational failure logging from persistent database audit
+  records.
+- Do not change unrelated audit requirements or unresolved decisions.
+- Do not alter the unresolved count unless an existing item is genuinely
+  resolved by this clarification.
+- Keep all specifications Draft.
+- Do not add D37.
+
+STRICT RESTRICTIONS:
+- Do not modify files yet.
+- Do not stage, commit, push, merge or switch branches.
+- Do not change application code, tests, migrations, agents, hooks or skills.
+- Do not execute Harness components.
+- Do not make any additional architectural decisions.
+
+Return:
+1. Exact proposed wording.
+2. Files and sections affected.
+3. Confirmation that D1-D36 remain unchanged.
+4. Any remaining ambiguity requiring architect approval.

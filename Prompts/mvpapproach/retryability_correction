@@ -1,0 +1,31 @@
+The architect approves the proposed Option A documentation update,
+subject to one correction:
+
+In inventory_spec.md Section 9, remove the claim that a technical
+failure is "safely retryable". Confirmation and restoration idempotency
+remain unresolved, so do not introduce a general retry-safety guarantee.
+
+Use the revised wording supplied in the review.
+
+Apply the remaining proposed changes exactly as presented:
+- docs/architecture-decisions.md: D34 clarification and history row 1.19.
+- specs/inventory_spec.md: Sections 9 and 10, history row 1.5.
+- specs/order_lifecycle_spec.md: Section 6.10, history row 1.11.
+- specs/cancellation_spec.md: Section 5.2 step 12, history row 1.6.
+- specs/app_spec.md: failure-recording wording, version 1.10,
+  and corresponding change history if present.
+
+Constraints:
+1. Preserve all D1-D36 decision text.
+2. Do not create D37.
+3. Do not change the unresolved count.
+4. Keep failed-confirmation audit fields and audit retention open.
+5. Do not resolve confirmation or restoration idempotency.
+6. Keep all specifications Draft.
+7. Do not modify unrelated files.
+8. Do not stage, commit, push, merge or switch branches.
+9. Do not execute Harness components or modify implementation code.
+
+After editing, report exact files and sections changed, version numbers,
+change-history entries, and a diff summary. Confirm that no unrelated
+files were modified.

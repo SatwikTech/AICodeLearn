@@ -1,0 +1,45 @@
+Make two targeted documentation corrections only. Do not implement code,
+tests, migrations, or other artifacts.
+
+1. validation_spec.md — OP-01
+   - Resolve the contradiction in Section 5.2 with the already-approved
+     D27 stock clarification dated 2026-12-30.
+   - A preliminary stock check is advisory only. Its insufficient-stock
+     finding must not, by itself, cause an order to enter ON_HOLD.
+   - The authoritative stock decision occurs only during confirmation
+     or ON_HOLD recovery, after the required order-row and inventory-row
+     locks and authoritative stock recheck.
+   - Preserve the approved H3 behavior when that authoritative recheck
+     finds insufficient stock.
+   - Preserve the existing behavior for other business validation
+     failures. Do not generalize the stock exception to all validation.
+   - Update any directly conflicting acceptance or testing wording in
+     validation_spec.md, but do not rewrite unrelated sections.
+   - Add a concise change-history entry and increment the document
+     version according to its existing convention.
+
+2. specs/testing_spec.md — OP-01
+   - Mark OP-01 as resolved by the existing D27 clarification dated
+     2026-12-30.
+   - Preserve the OP-01 identifier for traceability, but remove its
+     PENDING POLICY status and do not present it as an unresolved
+     architect decision.
+   - Update references to OP-01 elsewhere in the testing specification
+     so they reflect its resolved status.
+   - Do not change the architecture register's "27 Remaining" count.
+   - Do not renumber OP-02 through OP-27.
+
+Shipping-label Section 40:
+   - Do not change it in this task.
+   - The architect has confirmed that its bullets are review-only
+     proposals, not approved idempotency requirements.
+   - No shipping-label retry or idempotency mechanism is approved.
+
+Governance:
+   - Preserve D1-D36. Do not create D37.
+   - Do not change the unresolved-decision count.
+   - Keep specifications Draft.
+   - No Git operations, Harness, agents, skills, hooks, production code,
+     tests, or migrations.
+   - Stop after targeted verification. Report exact files, versions,
+     sections, and checks performed. Do not claim a full-file review.

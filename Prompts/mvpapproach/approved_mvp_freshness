@@ -1,0 +1,24 @@
+The architect has approved Option A as the MVP freshness baseline.
+
+Apply the targeted documentation updates necessary to record
+this approval.
+
+Update the relevant lifecycle specification and necessary
+cross-references only.
+
+Preserve all unresolved questions:
+- D21 capacity concurrency
+- Payment authority and freshness
+- Routing assignment persistence
+- Other mutable-input freshness dependencies
+
+Do not imply these risks are accepted.
+Do not change D1-D36 or create D37.
+Do not change unrelated files.
+Update document versions and change histories.
+Keep specifications Draft.
+
+Do not perform Git operations or execute Harness.
+
+After editing, independently verify the changes and report
+all modified files, unresolved items and verification results.

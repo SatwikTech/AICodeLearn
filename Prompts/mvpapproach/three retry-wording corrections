@@ -1,0 +1,25 @@
+Perform a targeted documentation correction for the three remaining
+general retry-safety claims.
+
+Files:
+1. specs/inventory_spec.md — Section 12 checklist, line 369.
+2. specs/order_lifecycle_spec.md — Section 6.10, line 307.
+3. specs/order_lifecycle_spec.md — OL-22, line 556.
+
+Architectural direction:
+- Do not claim general safe retryability while confirmation and
+  restoration idempotency remain unresolved.
+- Remove the broad safe-retry guarantees.
+- Preserve retry limits and backoff as unresolved technical details.
+- Do not prohibit retries.
+- Do not resolve confirmation or restoration idempotency.
+- Do not change D1-D36 or create D37.
+- Do not change the unresolved count.
+- Update specification versions and change histories appropriately.
+
+Do not modify any other files.
+Do not stage, commit, push, merge or switch branches.
+Do not execute Harness components.
+
+Return the exact before-and-after wording and a diff summary.
+Confirm that the idempotency decisions remain open.

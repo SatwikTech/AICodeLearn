@@ -1,0 +1,168 @@
+ARCHITECT APPROVAL — D21 CAPACITY CONCURRENCY AND H2/H3 INTEGRATION
+
+I approve the following combined architectural clarifications for the OrderFlow MVP.
+
+Treat this as one consolidated approval. Apply these clarifications consistently across the relevant specifications and architecture decision register.
+
+1. CAPACITY CONCURRENCY MECHANISM
+
+Approve Option C:
+- Use a per-warehouse, per-UTC-day capacity counter.
+- Capacity claims must be atomic and conditional: a claim succeeds only when used capacity is below daily_capacity.
+- The capacity counter update and assignment persistence must occur in the same database transaction.
+- The append-only assignment ledger remains authoritative.
+- The capacity counter is a projection used for capacity admission control.
+
+Do not claim that the counter and ledger are guaranteed to remain equal until a reconciliation policy is separately approved.
+
+2. ASSIGNMENT PLACEMENT
+
+Approve assignment persistence and capacity claiming inside both:
+- Normal H2 confirmation transactions.
+- D35 ON_HOLD recovery confirmation transactions.
+
+A successful operation must atomically commit:
+- Capacity claim.
+- Assignment persistence.
+- Inventory deduction.
+- Lifecycle state transition.
+- Required inventory and lifecycle ledger/history records.
+- Required database audit record.
+
+A technical failure must roll back the encompassing transaction. Record the technical failure through structured operational logging outside the failed transaction, consistent with the approved D34 clarification.
+
+3. LOCK ACQUISITION ORDER
+
+Approve this lock acquisition sequence:
+
+1. Order row lock, following D10.
+2. Eligible warehouse/day capacity-counter row locks in ascending warehouse_id order.
+3. Inventory row locks in ascending warehouse_id and product_id order, following D10.
+
+Where capacity-counter rows do not yet exist, ensure they are safely created before acquiring the locks.
+
+IMPORTANT:
+Capacity-lock acquisition order and routing priority are separate rules.
+
+- Acquire capacity-counter locks in ascending warehouse_id order.
+- Attempt capacity claims in D20 routing priority order:
+  proximity, then greatest remaining daily capacity, then lowest stable warehouse_id.
+
+Do not change D10 inventory lock ordering.
+
+4. CAPACITY FALLBACK
+
+If a candidate warehouse cannot claim capacity:
+- Try the next eligible candidate in D20 routing priority order.
+- Continue until a candidate successfully claims capacity or no eligible candidate can claim capacity.
+- If no eligible candidate can claim capacity, the order remains ON_HOLD with reason code NO_WAREHOUSE_CAPACITY.
+
+Apply this behavior to both normal confirmation and ON_HOLD recovery.
+
+During recovery, the order remains ON_HOLD while revalidation is performed. Do not introduce a new lifecycle state or an ON_HOLD-to-CREATED transition.
+
+5. STOCK FAILURE POLICY
+
+Approve the following distinction:
+
+- Capacity exhaustion may trigger fallback to the next eligible warehouse.
+- Insufficient stock after the authoritative inventory recheck does NOT trigger fallback to another warehouse.
+- Preserve the existing H3 outcome: no inventory deduction, no committed capacity claim, no committed assignment, and the order remains ON_HOLD with reason INSUFFICIENT_STOCK.
+- Apply the same outcome during ON_HOLD recovery, updating the ON_HOLD reason as required.
+
+Do not combine capacity exhaustion and insufficient stock into one error condition.
+
+6. CAPACITY CLAIM ROLLBACK ON H3 STOCK FAILURE
+
+Approve a transaction savepoint before the capacity claim attempt.
+
+If a capacity claim succeeds but the subsequent authoritative inventory recheck fails:
+- Roll back to the savepoint to undo the capacity claim.
+- Do not persist an assignment.
+- Do not deduct inventory.
+- Commit the existing H3 ON_HOLD outcome, lifecycle history and required audit record in the encompassing transaction.
+
+A technical/database failure must roll back the entire transaction, not merely the savepoint.
+
+Ensure the implementation does not leave a committed capacity increment or assignment for an order that remains ON_HOLD due to INSUFFICIENT_STOCK.
+
+7. UTC CAPACITY DAY
+
+Use the UTC calendar day derived from the assignment timestamp as the capacity-counter day key.
+
+The timestamp used to determine the counter key must be consistent with the timestamp persisted in the assignment ledger.
+
+Do not use local machine time or the preliminary routing timestamp as the authoritative assignment-day key.
+
+8. OPTION A FRESHNESS BASELINE
+
+Preserve the previously approved Option A freshness baseline:
+- Preliminary validation and routing remain advisory, read-only, lock-free and outside the confirmation/recovery transaction.
+- The authoritative order state is re-read under the D10 order-row lock.
+- Inventory availability is authoritatively rechecked under D10 inventory-row locks.
+- Do not claim that preliminary warehouse capacity, warehouse status/configuration, payment status, product validity or address data remain current at commit.
+
+This approval does not accept or resolve the separately identified freshness risks.
+
+9. UNRESOLVED ITEMS THAT MUST REMAIN OPEN
+
+Do not silently decide or close:
+- Capacity release on cancellation.
+- Capacity release on reassignment.
+- Capacity-counter reconciliation and repair policy.
+- Payment authority and payment-status freshness.
+- Freshness of other mutable validation/routing inputs.
+- Retry limits, backoff and operation-specific idempotency details.
+- Any unrelated open architecture decisions or requirements.
+
+Keep the existing unresolved-decision count unchanged unless a separately approved decision genuinely resolves an existing tracked item.
+
+10. DOCUMENTATION SCOPE
+
+After applying the approval, update only the relevant documentation:
+- specs/order_lifecycle_spec.md
+- specs/warehouse_routing_spec.md
+- specs/inventory_spec.md
+- docs/architecture-decisions.md
+
+Update existing D21/D35/H2/H3 references and existing unresolved-item locations where appropriate.
+
+Do not create D37.
+Do not rewrite or renumber D1-D36.
+Do not create a new unresolved decision merely to duplicate an already tracked item.
+Do not modify unrelated specifications.
+
+11. GOVERNANCE AND EXECUTION BOUNDARIES
+
+This approval authorizes targeted documentation changes only.
+
+It does NOT authorize:
+- Production implementation.
+- Test implementation.
+- Database migrations or schema changes.
+- Agent or skill creation.
+- Harness execution.
+- Git staging, commits, pushes, merges, branch switching or PR creation.
+
+Follow the project's No-Hand-Coding, Spec-Is-Truth and PR-Only Merge governance.
+
+12. REQUIRED WORKFLOW
+
+Before editing:
+- Inspect the current versions of all four target files.
+- Identify existing wording and references that need amendment.
+- Check for conflicts with D10, D20, D21, D31, D34, D35 and D36.
+- Present a concise proposed change plan.
+
+Then make only the authorized documentation changes.
+
+After editing:
+- Review all four files for consistency.
+- Verify lock ordering, capacity fallback, stock-failure rollback and transaction boundaries.
+- Verify the assignment timestamp and UTC day-key wording.
+- Verify that cancellation/reassignment release and reconciliation remain open.
+- Verify D1-D36 original decision text is preserved.
+- Verify no D37 was introduced.
+- Report exact files and sections changed, versions updated, unresolved count, and any remaining contradictions.
+
+Stop and report if an existing specification contains a conflict that cannot be resolved within this approval. Do not invent a policy to fill the gap.

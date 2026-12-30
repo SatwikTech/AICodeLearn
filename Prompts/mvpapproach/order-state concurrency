@@ -1,0 +1,77 @@
+The human architect has APPROVED Option A for order-state concurrency
+control, with the following clarifications:
+
+1. Every lifecycle transition acquires a PostgreSQL order-row lock
+   using SELECT ... FOR UPDATE.
+2. The lifecycle service re-reads and validates the authoritative
+   order state after acquiring the lock.
+3. The order-row lock is acquired before any inventory-row locks.
+4. Existing D10 inventory lock ordering remains unchanged:
+   warehouse_id ascending, then product_id ascending.
+5. The order-row lock remains held until transaction commit or rollback.
+6. Contending requests wait for a bounded period.
+7. The exact lock timeout value is deferred to technical configuration.
+8. ON_HOLD cancellation versus D35 recovery is resolved through
+   lock acquisition order and revalidation against the current state.
+   D24 cancellation eligibility remains unchanged.
+
+TASK: Apply this approved clarification to the documentation only.
+
+INSPECT FIRST:
+- docs/architecture-decisions.md
+- specs/order_lifecycle_spec.md
+- specs/inventory_spec.md
+- specs/cancellation_spec.md
+- specs/app_spec.md
+- specs/pick_pack_ship_spec.md
+- specs/validation_spec.md
+
+REQUIREMENTS:
+
+A. Decision register
+- Record the approved clarification beneath D10.
+- Preserve the original D10 decision text exactly.
+- Do not create D37.
+- Do not renumber D1-D36.
+- Do not add an unresolved Section 6 item for the now-approved
+  locking method.
+- Keep the exact timeout value deferred to technical configuration.
+
+B. Specifications
+- Update only sections directly affected by the approved decision.
+- Apply the order-row locking rule consistently to every lifecycle
+  transition, including transitions without inventory operations.
+- Preserve D10 inventory locking order.
+- Ensure state eligibility is checked authoritatively under the lock.
+- Preserve D24 cancellation eligibility.
+- Ensure cancellation and ON_HOLD recovery revalidate state after
+  obtaining the lock.
+- Preserve D35 recovery behaviour.
+- Preserve D36 transaction ownership and atomicity.
+- Do not introduce a version column.
+- Do not invent a numerical lock timeout or HTTP error mapping.
+
+C. Consistency
+- Check that preliminary reads are not described as authoritative
+  transition checks.
+- Check that no path acquires inventory locks before the order lock.
+- Do not alter approved inventory, cancellation, refund or lifecycle
+  business rules.
+- Do not resolve unrelated open questions.
+
+GOVERNANCE:
+- Documentation only.
+- No production code, tests or migrations.
+- No agent, hook or skill modifications.
+- No Git operations.
+- Preserve Draft — Pending Human Review and Approval status.
+
+FINAL REPORT:
+1. Files changed and sections updated.
+2. Exact D10 clarification recorded.
+3. Consistency checks performed.
+4. Remaining unresolved questions.
+5. Confirmation that D1-D36 text was preserved and no D37 was created.
+6. Confirmation that no code or Git operations were performed.
+
+Do not commit or push anything.

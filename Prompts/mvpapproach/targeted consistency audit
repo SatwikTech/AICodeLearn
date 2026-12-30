@@ -1,0 +1,62 @@
+Perform a READ-ONLY targeted consistency audit of the approved D27 preliminary-stock clarification across these files:
+
+1. docs/architecture-decisions.md
+   - D27 and its dated clarifications
+   - Section 7, item 2
+   - Section 6 unresolved-decision count
+
+2. specs/validation_spec.md
+   - Especially Sections 4.1, 5.2, 7, 8, 9.1, 11, 12.1 and 13
+
+3. specs/testing_spec.md
+   - OP-01 resolution
+   - Sections 8 and 20
+   - Relevant test expectations and pending-policy markers
+
+4. specs/order_lifecycle_spec.md
+   - Section 6.1
+   - Relevant confirmation and ON_HOLD recovery behavior
+
+5. specs/inventory_spec.md
+   - Section 5.3
+   - Relevant stock recheck, locking, deduction and rollback behavior
+
+AUDIT OBJECTIVE
+
+Verify that all five documents consistently express the approved behavior:
+
+A. Preliminary stock findings are advisory only.
+B. A preliminary INSUFFICIENT_STOCK finding does not independently move an order from CREATED to ON_HOLD or terminate processing.
+C. Processing continues through routing and the confirmation attempt.
+D. The authoritative stock decision occurs during confirmation or ON_HOLD recovery, after acquiring the order-row and inventory-row locks and rechecking stock.
+E. If the authoritative recheck finds insufficient stock, the approved H3 behavior applies.
+F. Other business validation failures retain their existing ON_HOLD behavior.
+G. Technical failures roll back the encompassing transaction; do not describe rolled-back database audit records as committed.
+H. OP-01 is resolved by D27, but OP-02 through OP-27 remain unchanged.
+
+Also check the precision of the wording in architecture-decisions.md Section 7, item 2:
+- It currently says validation_spec.md §4.1 "checks stock without a warehouse."
+- Compare that description with the actual behavior in validation_spec.md §4.1.
+- Report whether this wording should be corrected to "checks product-level stock across warehouses."
+- Do not make that correction during this audit.
+
+IMPORTANT CONSTRAINTS
+
+- Do not edit, create, delete or rename any file.
+- Do not change any decision or approve any new policy.
+- Do not create D37.
+- Do not change the unresolved-decision count.
+- Do not run Harness.
+- Do not create or modify agents, skills, hooks, code, tests or migrations.
+- Do not perform Git operations.
+- Do not treat a merely similar phrase as a contradiction without explaining the behavioral difference.
+
+REPORT FORMAT
+
+1. Overall result: PASS, PASS WITH FINDINGS, or FAIL.
+2. A table with each audited document/section, its observed behavior, and PASS/FAIL.
+3. Every contradiction or ambiguity, with exact file, section and quoted wording.
+4. Whether the "without a warehouse" wording is inaccurate and why.
+5. Whether OP-01 and OP-02 through OP-27 are represented correctly.
+6. Any checks you could not complete.
+7. Explicit confirmation that no files were modified.

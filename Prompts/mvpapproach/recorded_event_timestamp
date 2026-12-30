@@ -1,0 +1,48 @@
+Apply the architect-approved throughput attribution clarification.
+
+APPROVED RULE
+
+Daily throughput attribution uses the timestamp of the actual
+recorded operational event:
+
+1. Picking throughput uses the recorded pick-event timestamp.
+2. Packing throughput uses the recorded pack-event timestamp.
+3. Each event is grouped by the UTC calendar date of its
+   recorded timestamp.
+4. Do not use order creation, warehouse assignment or dashboard
+   query time for throughput event attribution.
+
+SCOPE LIMITS
+
+This clarification does not decide:
+- Throughput formula.
+- Measurement unit.
+- Performance targets.
+- Aggregation or presentation details beyond UTC daily attribution.
+
+TASKS
+
+1. Inspect admin_dashboard_spec.md §9.4 and §16 item 9.
+2. Record this clarification beneath the existing approved
+   D23 UTC daily reporting clarification in
+   docs/architecture-decisions.md.
+3. Update relevant admin dashboard requirements and cross-references.
+4. Keep the throughput formula and measurement unit open.
+5. Update affected version/history records.
+6. Preserve all unrelated open decisions.
+7. Recalculate the Section 6 unresolved count if affected.
+
+CONSTRAINTS
+
+- Documentation only.
+- No D37.
+- Do not modify D1–D36 decision text.
+- No code, tests, migrations, agents, hooks or skills.
+- No Git operations.
+- Keep specifications Draft — Pending Human Review and Approval.
+
+REPORT
+
+Show exact wording, files and sections changed, remaining open
+throughput questions, updated unresolved count, and confirmation
+that no unrelated decision was resolved.
